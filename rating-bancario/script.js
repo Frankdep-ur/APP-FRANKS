@@ -58,7 +58,7 @@
   /* ================== MENU ================== */
   var hd = $('#hd');
   var menuBtn = $('#menuBtn');
-  function solid() { hd.classList.toggle('is-solid', window.scrollY > 8); }
+  function solid() { hd.classList.toggle('is-top', window.scrollY <= 8); }
   var ticking = false;
   window.addEventListener('scroll', function () {
     if (ticking) return;
@@ -80,53 +80,21 @@
   });
   window.addEventListener('resize', function () { if (window.innerWidth >= 900) setMenu(false); });
 
-  /* ================== MEDIDORES ================== */
-  var NS = 'http://www.w3.org/2000/svg';
-  var GRADES = ['C-', 'C', 'B', 'BB', 'BBB', 'A', 'AA', 'AAA'];
-  function pt(cx, cy, r, d) { var a = d * Math.PI / 180; return [cx + r * Math.cos(a), cy - r * Math.sin(a)]; }
-  function arc(cx, cy, r, d0, d1) {
-    var p = pt(cx, cy, r, d0), q = pt(cx, cy, r, d1);
-    return 'M' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + 'A' + r + ' ' + r + ' 0 0 1 ' + q[0].toFixed(1) + ' ' + q[1].toFixed(1);
-  }
-  function el(tag, attrs) {
-    var n = doc.createElementNS(NS, tag);
-    for (var k in attrs) n.setAttribute(k, attrs[k]);
-    return n;
-  }
-  // Desenha os 8 segmentos (C- a AAA) e os rótulos. Devolve os rótulos.
-  function drawScale(group, o) {
-    var labels = [];
-    GRADES.forEach(function (g, i) {
-      var d0 = 180 - 22.5 * i - 0.9, d1 = 180 - 22.5 * (i + 1) + 0.9, mid = 180 - 22.5 * (i + 0.5);
-      var seg = el('path', { d: arc(o.cx, o.cy, o.r, d0, d1), fill: 'none', stroke: o.colors[i], 'stroke-width': o.w, 'class': 'seg-a' });
-      seg.style.setProperty('--n', i);
-      seg.style.opacity = i === o.active ? 1 : o.dim;
-      group.appendChild(seg);
-      var q = pt(o.cx, o.cy, o.r + o.gap + (i === 0 ? 5 : 0), mid);
-      var t = el('text', { x: q[0].toFixed(1), y: (q[1] + 4).toFixed(1), 'text-anchor': 'middle' });
-      if (i === o.active) t.setAttribute('class', 'on');
-      t.textContent = g;
-      group.appendChild(t);
-      labels.push({ text: t, seg: seg });
-    });
-    return labels;
+  /* ================== MEDIDORES ==================
+     Os medidores já vêm desenhados no HTML (funcionam mesmo sem JavaScript).
+     Aqui só entram a animação do topo e a troca de base no exemplo. */
+  function scale(group) {
+    var texts = $$('text', group);
+    return $$('path', group).map(function (seg, i) { return { seg: seg, text: texts[i] }; });
   }
 
   // Painel do topo
   var panel = $('#panel');
   if (panel) {
-    var cx = 160, cy = 156, R = 118;
-    drawScale($('#gaugeSegs'), { cx: cx, cy: cy, r: R, w: 14, gap: 22, active: 0, dim: 0.6,
-      colors: ['#FF6B6B', '#FF8455', '#F59E42', '#F2B13C', '#E3C54A', '#A6D25A', '#62C77A', '#3CCB7F'] });
-    var start = 180 - 11.25, end = 80, m = pt(cx, cy, R, start), e = pt(cx, cy, 96, end);
-    ['route', 'routeDraw'].forEach(function (id) { $('#' + id).setAttribute('d', arc(cx, cy, 96, start, end)); });
-    var re = $('#routeEnd'); re.setAttribute('cx', e[0]); re.setAttribute('cy', e[1]);
-    ['mark', 'markRing'].forEach(function (id) { var c = $('#' + id); c.setAttribute('cx', m[0]); c.setAttribute('cy', m[1]); });
-
     var steps = $$('#pathSteps li');
     var nums = $$('[data-to]', panel);
     if (still) {
-      steps[0].className = 'done'; steps[1].className = 'now';
+      if (steps[1]) { steps[0].className = 'done'; steps[1].className = 'now'; }
     } else {
       nums.forEach(function (n) { n.textContent = '0'; });
       panel.classList.add('play');
@@ -138,16 +106,17 @@
         if (k < 1) window.requestAnimationFrame(tick);
       };
       window.setTimeout(function () { window.requestAnimationFrame(tick); }, 300);
-      window.setTimeout(function () { steps[0].className = 'done'; }, 2000);
-      window.setTimeout(function () { steps[1].className = 'now'; }, 2500);
+      if (steps[1]) {
+        window.setTimeout(function () { steps[0].className = 'done'; }, 2000);
+        window.setTimeout(function () { steps[1].className = 'now'; }, 2500);
+      }
     }
   }
 
   // Exemplo interativo: cada base move o ponteiro
   var dialSegs = $('#dialSegs');
   if (dialSegs) {
-    var labels = drawScale(dialSegs, { cx: 160, cy: 162, r: 118, w: 16, gap: 22, active: 0, dim: 0.3,
-      colors: ['#E5484D', '#EE6A3C', '#F08C2E', '#EFAA2A', '#D9BC2B', '#93C24A', '#4FB06A', '#2E9E5B'] });
+    var labels = scale(dialSegs);
     var needle = $('#needle'), gEl = $('#dialGrade'), lEl = $('#dialLabel');
     var tabs = $$('.tab');
     tabs.forEach(function (tab) {
@@ -174,21 +143,22 @@
     });
   }
 
-  /* ================== APARECER AO ROLAR ================== */
-  var rv = $$('.rv');
+  /* ================== APARECER AO ROLAR ==================
+     Só esconde o que está abaixo da tela e só depois que este script rodou:
+     se o JavaScript falhar, todo o conteúdo continua visível. */
   if (!still && 'IntersectionObserver' in window) {
-    rv.forEach(function (n) {
-      var sibs = Array.prototype.indexOf.call(n.parentNode.children, n);
-      n.style.transitionDelay = (sibs % 4) * 70 + 'ms';
-    });
     var revealer = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        if (en.isIntersecting) { en.target.classList.add('in'); revealer.unobserve(en.target); }
+        if (en.isIntersecting) { en.target.classList.toggle('rv-wait', false); revealer.unobserve(en.target); }
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
-    rv.forEach(function (n) { revealer.observe(n); });
-  } else {
-    rv.forEach(function (n) { n.classList.add('in'); });
+    $$('.rv').forEach(function (n) {
+      if (n.getBoundingClientRect().top < window.innerHeight) return; // já está na tela
+      var sibs = Array.prototype.indexOf.call(n.parentNode.children, n);
+      n.style.transitionDelay = (sibs % 4) * 70 + 'ms';
+      n.classList.add('rv-wait');
+      revealer.observe(n);
+    });
   }
 
   /* ================== QUESTIONÁRIO → WHATSAPP ================== */
@@ -203,6 +173,7 @@
     var cur = 0, started = false, pointer = false, advanceTimer = null;
 
     steps2.forEach(function (s) { s.setAttribute('tabindex', '-1'); });
+    form.classList.add('is-ready'); // a partir daqui as perguntas aparecem uma por vez
 
     function answers() {
       var out = [];
