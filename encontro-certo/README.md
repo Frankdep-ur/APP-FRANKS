@@ -4,6 +4,19 @@ MVP mobile (React Native + Expo) para marcar jantares: o homem cria um encontro 
 
 Esta primeira versão **roda sem backend**. Restaurantes, usuários, encontros e conversas vêm de dados fictícios, ficam salvos no aparelho e são servidos por um "servidor" falso em `src/services/mock-server`.
 
+## Ver sem instalar nada
+
+A versão web está publicada em **https://web-production-02c54488.up.railway.app**. Abra no navegador do celular ou do computador. Cada pessoa que abre tem os próprios dados de teste, salvos só no navegador dela.
+
+Para gerar e servir essa versão web você mesmo:
+
+```bash
+npm run build:web   # gera a pasta dist/
+npm run serve:web   # serve dist/ em http://localhost:3000
+```
+
+No Railway, o serviço usa a pasta `encontro-certo` como raiz, `npm run build:web` como comando de build e `npm run serve:web` como comando de start (variável `PORT=3000`).
+
 ## Como rodar
 
 Requisitos: Node.js 22.13 ou mais recente (a versão LTS atual serve) e o app **Expo Go** no celular (ou um emulador Android/iOS).
