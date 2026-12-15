@@ -3,13 +3,13 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { PhotoSelectGrid } from '@/components/media';
-import { AppText, Button, EmptyState, Icon, Screen } from '@/components/ui';
+import { AppText, Button, EmptyState, GoldDivider, Icon, PageHeading, Screen } from '@/components/ui';
 import { LockedNotice, useRequirements } from '@/features/auth';
 import { EventListItem, useEventView } from '@/features/events';
 import { RequestStatusBadge } from '@/features/requests';
 import { requestService } from '@/services/api';
 import { errorMessage } from '@/services/errors';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, shadows, spacing } from '@/theme';
 import { firstName } from '@/utils/text';
 
 /** Confirmar interesse: a mulher escolhe qual das fotos do cadastro enviar. */
@@ -60,12 +60,18 @@ export default function InterestScreen() {
   if (sent) {
     return (
       <Screen edges={[]} contentStyle={styles.center}>
-        <View style={styles.successIcon}>
-          <Icon name="heart" size={40} color="textOnPrimary" />
+        <View style={styles.successRing}>
+          <View style={styles.successIcon}>
+            <Icon name="heart-outline" size={38} color="primary" />
+          </View>
         </View>
-        <AppText variant="title" align="center">
-          Interesse enviado!
+        <AppText variant="label" color="textSubtle" align="center">
+          Convite a caminho
         </AppText>
+        <AppText variant="display" color="primary" align="center">
+          Interesse enviado
+        </AppText>
+        <GoldDivider style={styles.successDivider} />
         <AppText color="textMuted" align="center">
           {hostName} vai ver a sua foto e responder. Se ele aceitar, o chat é liberado na hora — você será avisada.
         </AppText>
@@ -76,7 +82,7 @@ export default function InterestScreen() {
             onPress={() => router.dismissTo(`/event/${view.event.id}`)}
             fullWidth
           />
-          <Button title="Ver outros encontros" variant="ghost" onPress={() => router.dismissTo('/')} fullWidth />
+          <Button title="Ver outros encontros" variant="secondary" onPress={() => router.dismissTo('/')} fullWidth />
         </View>
       </Screen>
     );
@@ -85,11 +91,11 @@ export default function InterestScreen() {
   if (view.myRequest) {
     return (
       <Screen edges={[]} contentStyle={styles.center}>
-        <AppText variant="title" align="center">
+        <AppText variant="title" color="primary" align="center">
           Você já demonstrou interesse
         </AppText>
         <RequestStatusBadge status={view.myRequest.status} />
-        <Button title="Voltar" variant="outline" onPress={() => router.back()} />
+        <Button title="Voltar" variant="secondary" onPress={() => router.back()} />
       </Screen>
     );
   }
@@ -116,7 +122,7 @@ export default function InterestScreen() {
         <Button
           testID="interest-send"
           title={`Enviar interesse para ${hostName}`}
-          icon="paper-plane"
+          icon="heart-outline"
           size="lg"
           onPress={send}
           loading={sending}
@@ -126,19 +132,17 @@ export default function InterestScreen() {
       }>
       <EventListItem view={view} showHost />
 
-      <View style={styles.intro}>
-        <AppText variant="title">Qual foto {hostName} vai ver?</AppText>
-        <AppText color="textMuted">
-          Escolha uma das suas fotos de cadastro. Ela vai junto com o seu interesse; depois, ele também poderá ver
-          as demais fotos do seu perfil.
-        </AppText>
-      </View>
+      <PageHeading
+        eyebrow="Sua foto de apresentação"
+        title={`Qual foto ${hostName} vai ver?`}
+        description="Escolha uma das suas fotos de cadastro. Ela vai junto com o seu interesse; depois, ele também poderá ver as demais fotos do seu perfil."
+      />
 
       <PhotoSelectGrid photos={user.photos} selected={photo} onSelect={setPhoto} />
 
       {error && (
         <View style={styles.error}>
-          <Icon name="alert-circle" size={18} color="danger" />
+          <Icon name="alert-circle-outline" size={18} color="danger" />
           <AppText color="danger" style={styles.flex}>
             {error}
           </AppText>
@@ -150,16 +154,29 @@ export default function InterestScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  intro: { gap: spacing.xs },
   center: { justifyContent: 'center', alignItems: 'center', gap: spacing.md, padding: spacing.xl },
-  successIcon: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-    backgroundColor: colors.primary,
+  successRing: {
+    width: 112,
+    height: 112,
+    borderRadius: 56,
+    borderWidth: 1,
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
+    marginBottom: spacing.sm,
   },
+  successIcon: {
+    width: 92,
+    height: 92,
+    borderRadius: 46,
+    borderWidth: 1.5,
+    borderColor: colors.primary,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...shadows.glow,
+  },
+  successDivider: { width: '60%', alignSelf: 'center', marginVertical: spacing.xs },
   successActions: { alignSelf: 'stretch', gap: spacing.sm, marginTop: spacing.md },
   error: {
     flexDirection: 'row',
@@ -167,6 +184,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: spacing.md,
     borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.danger,
     backgroundColor: colors.dangerSoft,
   },
 });

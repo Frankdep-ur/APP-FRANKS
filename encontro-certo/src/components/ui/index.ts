@@ -19,3 +19,5 @@ export { SegmentedControl } from './SegmentedControl';
 export { Stepper } from './Stepper';
 export { TabHeader } from './TabHeader';
 export { TextField } from './TextField';
+export { GoldDivider } from './GoldDivider';
+export { PageHeading } from './PageHeading';

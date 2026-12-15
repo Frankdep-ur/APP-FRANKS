@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, radius, spacing } from '@/theme';
+import { colors, fonts, radius, spacing } from '@/theme';
 
 import { AppText } from './AppText';
 
@@ -28,7 +28,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange }:
             accessibilityState={{ selected }}
             onPress={() => onChange(option.value)}
             style={[styles.segment, selected && styles.selected]}>
-            <AppText variant="bodyStrong" color={selected ? 'text' : 'textMuted'}>
+            <AppText variant="bodyStrong" color={selected ? 'primary' : 'textMuted'}>
               {option.label}
             </AppText>
             {Boolean(option.badge) && (
@@ -48,8 +48,10 @@ export function SegmentedControl<T extends string>({ options, value, onChange }:
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    backgroundColor: colors.surfaceMuted,
+    backgroundColor: colors.surface,
     borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
     padding: 4,
   },
   segment: {
@@ -60,8 +62,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: spacing.sm,
     borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: 'transparent',
   },
-  selected: { backgroundColor: colors.surface },
+  selected: { backgroundColor: colors.primarySoft, borderColor: colors.borderStrong },
   badge: {
     minWidth: 20,
     height: 20,
@@ -71,5 +75,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeText: { fontSize: 11, fontWeight: '700' },
+  badgeText: { fontSize: 11, fontFamily: fonts.sansBold },
 });

@@ -4,13 +4,13 @@ import { StyleSheet, View } from 'react-native';
 
 import { showToast } from '@/components/feedback';
 import { PhotoCarousel } from '@/components/media';
-import { AppText, Badge, Button, Card, Dialog, EmptyState, Icon, Screen } from '@/components/ui';
+import { AppText, Badge, Button, Card, Dialog, EmptyState, GoldDivider, Icon, Screen } from '@/components/ui';
 import { useCurrentUser } from '@/features/auth';
 import { EventListItem } from '@/features/events';
 import { RequestStatusBadge, useRequestView } from '@/features/requests';
 import { requestService } from '@/services/api';
 import { errorMessage } from '@/services/errors';
-import { spacing } from '@/theme';
+import { fonts, spacing } from '@/theme';
 import { formatTimeAgo } from '@/utils/date';
 import { firstName } from '@/utils/text';
 
@@ -66,8 +66,8 @@ export default function RequestDetailScreen() {
       <Button
         testID="request-decline"
         title="Recusar"
-        variant="outline"
-        icon="close"
+        variant="secondary"
+        icon="close-outline"
         onPress={() => setConfirmDecline(true)}
         loading={busy === 'decline'}
         disabled={busy !== null}
@@ -76,7 +76,7 @@ export default function RequestDetailScreen() {
       <Button
         testID="request-accept"
         title={eventView.isFull ? 'Vagas esgotadas' : 'Aceitar'}
-        icon="heart"
+        icon="heart-outline"
         onPress={() => respond(true)}
         loading={busy === 'accept'}
         disabled={busy !== null || eventView.isFull}
@@ -84,7 +84,12 @@ export default function RequestDetailScreen() {
       />
     </View>
   ) : request.status === 'accepted' && chatId ? (
-    <Button title={`Conversar com ${name}`} icon="chatbubbles" onPress={() => router.push(`/chat/${chatId}`)} fullWidth />
+    <Button
+      title={`Conversar com ${name}`}
+      icon="chatbubbles-outline"
+      onPress={() => router.push(`/chat/${chatId}`)}
+      fullWidth
+    />
   ) : undefined;
 
   return (
@@ -95,39 +100,51 @@ export default function RequestDetailScreen() {
         accessibilityLabel={`Fotos de ${requester.name}`}
         renderPhotoBadge={(i) => (i === 0 ? <Badge label="Foto enviada" tone="dark" icon="heart" /> : null)}
         overlay={
-          <View>
-            <AppText variant="display" color="white">
-              {requester.name}, {requester.age}
-            </AppText>
-            <AppText variant="caption" color="white">
+          <View style={styles.overlay}>
+            <AppText variant="label" color="primaryLight">
               Interesse enviado há {formatTimeAgo(request.createdAt)}
             </AppText>
           </View>
         }
       />
 
+      <View style={styles.titleBlock}>
+        <View style={styles.nameRow}>
+          <AppText variant="display" color="primary" style={styles.name}>
+            {requester.name}, {requester.age}
+          </AppText>
+          {requester.phoneVerified && <Icon name="checkmark-circle" size={22} color="primary" />}
+        </View>
+        <AppText variant="label" color="textSubtle">
+          Quer jantar com você
+        </AppText>
+      </View>
+      <GoldDivider ornament={false} />
+
       <View style={styles.statusRow}>
         <RequestStatusBadge status={request.status} />
-        <Badge label={`${requester.photos.length} fotos no perfil`} icon="images" />
+        <Badge label={`${requester.photos.length} fotos no perfil`} icon="images-outline" />
       </View>
 
       {requester.bio && (
         <Card>
-          <AppText variant="label" color="textMuted">
+          <AppText variant="label" color="primary">
             Sobre {name}
           </AppText>
-          <AppText style={styles.bio}>{requester.bio}</AppText>
+          <AppText style={styles.bio}>“{requester.bio}”</AppText>
         </Card>
       )}
 
       <View style={styles.block}>
-        <AppText variant="subtitle">Para o encontro</AppText>
+        <AppText variant="label" color="primary">
+          Para o encontro
+        </AppText>
         <EventListItem view={eventView} onPress={() => router.push(`/event/${eventView.event.id}`)} />
       </View>
 
       {request.status === 'pending' && (
         <View style={styles.hint}>
-          <Icon name="information-circle" size={18} color="info" />
+          <Icon name="information-circle-outline" size={18} color="primary" />
           <AppText variant="caption" color="textMuted" style={styles.flex}>
             Ao aceitar, o chat com {name} é liberado imediatamente e uma vaga do encontro é ocupada (
             {eventView.slotsLeft} restante{eventView.slotsLeft === 1 ? '' : 's'}).
@@ -137,7 +154,7 @@ export default function RequestDetailScreen() {
 
       <Dialog
         visible={confirmDecline}
-        icon="close-circle"
+        icon="close-circle-outline"
         title={`Recusar ${name}?`}
         message="Ela será avisada de forma discreta. Essa ação não pode ser desfeita."
         onDismiss={() => setConfirmDecline(false)}
@@ -161,7 +178,11 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   actions: { flexDirection: 'row', gap: spacing.md },
   statusRow: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
-  bio: { marginTop: spacing.xs },
+  bio: { marginTop: spacing.sm, fontFamily: fonts.serifItalic, fontSize: 16, lineHeight: 24 },
+  overlay: { alignItems: 'flex-start' },
+  titleBlock: { gap: spacing.xs },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  name: { fontSize: 34, lineHeight: 41 },
   block: { gap: spacing.sm },
   hint: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
 });

@@ -43,10 +43,16 @@ export function RequirementsBanner({ action }: RequirementsBannerProps) {
       onPress={() => router.push(status.nextStepHref!)}
       style={({ pressed }) => [styles.banner, pressed && { opacity: 0.85 }]}>
       <View style={styles.iconWrap}>
-        <Icon name={status.missing.includes('photos') && !status.isGuest ? 'images' : 'shield-checkmark'} size={20} color="textOnPrimary" />
+        <Icon
+          name={status.missing.includes('photos') && !status.isGuest ? 'images-outline' : 'shield-checkmark-outline'}
+          size={20}
+          color="primary"
+        />
       </View>
       <View style={styles.texts}>
-        <AppText variant="bodyStrong">{title}</AppText>
+        <AppText variant="subtitle" color="primary">
+          {title}
+        </AppText>
         <AppText variant="caption" color="textMuted">
           {message}
         </AppText>
@@ -63,15 +69,17 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.md,
     borderRadius: radius.lg,
-    backgroundColor: colors.accentSoft,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#F6D9AE',
+    borderColor: colors.borderStrong,
   },
   iconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.accent,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
   },

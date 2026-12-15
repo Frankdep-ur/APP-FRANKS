@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -11,7 +11,7 @@ import {
   type ScrollViewInstance,
 } from 'react-native';
 
-import { colors, radius, spacing } from '@/theme';
+import { colors, gradients, radius, spacing } from '@/theme';
 
 interface PhotoCarouselProps {
   photos: string[];
@@ -23,6 +23,9 @@ interface PhotoCarouselProps {
   /** Conteúdo extra por foto (ex.: selo "Foto enviada"). */
   renderPhotoBadge?: (index: number) => ReactNode;
   accessibilityLabel?: string;
+  /** Modo controlado: foto exibida (ex.: ao tocar numa miniatura da galeria). */
+  index?: number;
+  onIndexChange?: (index: number) => void;
 }
 
 /**
@@ -36,11 +39,26 @@ export function PhotoCarousel({
   overlay,
   renderPhotoBadge,
   accessibilityLabel = 'Fotos do perfil',
+  index: controlledIndex,
+  onIndexChange,
 }: PhotoCarouselProps) {
   const scrollRef = useRef<ScrollViewInstance>(null);
   const [width, setWidth] = useState(0);
-  const [index, setIndex] = useState(0);
+  const [internalIndex, setInternalIndex] = useState(0);
+  const index = controlledIndex ?? internalIndex;
   const resolvedHeight = height ?? (width ? Math.round((width * 4) / 3) : 0);
+
+  const setIndex = (next: number) => {
+    if (controlledIndex === undefined) setInternalIndex(next);
+    if (next !== index) onIndexChange?.(next);
+  };
+
+  // No modo controlado, acompanha a foto escolhida por fora.
+  useEffect(() => {
+    if (width && controlledIndex !== undefined) {
+      scrollRef.current?.scrollTo({ x: controlledIndex * width, animated: true });
+    }
+  }, [controlledIndex, width]);
 
   const goTo = (next: number) => {
     const clamped = Math.max(0, Math.min(photos.length - 1, next));
@@ -103,7 +121,7 @@ export function PhotoCarousel({
 
 const styles = StyleSheet.create({
   container: { width: '100%', backgroundColor: colors.surfaceMuted, overflow: 'hidden' },
-  rounded: { borderRadius: radius.lg },
+  rounded: { borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border },
   flex: { flex: 1 },
   tapZones: { ...StyleSheet.absoluteFill, flexDirection: 'row' },
   photoBadge: { position: 'absolute', top: spacing.xl, left: spacing.md },
@@ -115,8 +133,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 4,
   },
-  segment: { flex: 1, height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.4)' },
-  segmentActive: { backgroundColor: colors.white },
+  segment: { flex: 1, height: 2, borderRadius: 1, backgroundColor: 'rgba(245, 240, 230, 0.28)' },
+  segmentActive: { backgroundColor: colors.primary },
   overlay: {
     position: 'absolute',
     left: 0,
@@ -125,6 +143,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.xxxl,
     paddingBottom: spacing.lg,
-    backgroundImage: 'linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,0.7))',
+    backgroundImage: gradients.photoBottom,
   },
 });

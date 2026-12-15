@@ -18,5 +18,6 @@ export function AppText({ variant = 'body', color = 'text', align, style, ...res
 }
 
 const styles = StyleSheet.create({
-  base: { includeFontPadding: false },
+  // Algarismos alinhados: o Playfair usa números "antigos" por padrão (o 0 parece um o).
+  base: { includeFontPadding: false, fontVariant: ['lining-nums'] },
 });

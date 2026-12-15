@@ -68,6 +68,8 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
     backgroundColor: colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
@@ -75,6 +77,8 @@ const styles = StyleSheet.create({
   checklist: {
     padding: spacing.lg,
     borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
     backgroundColor: colors.background,
   },
 });

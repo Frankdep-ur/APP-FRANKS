@@ -2,9 +2,9 @@ import { Badge } from '@/components/ui';
 import type { RequestStatus } from '@/domain/types';
 
 const MAP = {
-  pending: { label: 'Aguardando resposta', tone: 'warning', icon: 'time' },
-  accepted: { label: 'Aceita · chat liberado', tone: 'success', icon: 'checkmark-circle' },
-  declined: { label: 'Recusada', tone: 'neutral', icon: 'close-circle' },
+  pending: { label: 'Aguardando resposta', tone: 'warning', icon: 'time-outline' },
+  accepted: { label: 'Aceita · chat liberado', tone: 'success', icon: 'checkmark-circle-outline' },
+  declined: { label: 'Recusada', tone: 'neutral', icon: 'close-circle-outline' },
 } as const;
 
 export function RequestStatusBadge({ status, short = false }: { status: RequestStatus; short?: boolean }) {

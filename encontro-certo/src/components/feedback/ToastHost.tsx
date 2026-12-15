@@ -12,9 +12,9 @@ import { colors, maxContentWidth, radius, shadows, spacing } from '@/theme';
 import { dismissToast, toastStore, type Toast, type ToastTone } from './toastStore';
 
 const TONE_ICON: Record<ToastTone, { icon: IconName; color: string }> = {
-  info: { icon: 'notifications', color: colors.primary },
-  success: { icon: 'checkmark-circle', color: colors.success },
-  error: { icon: 'alert-circle', color: colors.danger },
+  info: { icon: 'notifications-outline', color: colors.primary },
+  success: { icon: 'checkmark-circle-outline', color: colors.primary },
+  error: { icon: 'alert-circle-outline', color: colors.danger },
 };
 
 /** Avisos in-app (substituem push notifications no MVP). */
@@ -56,12 +56,12 @@ function ToastItem({ toast }: { toast: Toast }) {
         onPress={onPress}
         style={[styles.toast, shadows.floating]}>
         {toast.avatarUri ? (
-          <Avatar uri={toast.avatarUri} name={toast.title} size={36} />
+          <Avatar uri={toast.avatarUri} name={toast.title} size={36} ring />
         ) : (
           <Icon name={tone.icon} size={24} color={tone.color} />
         )}
         <View style={styles.texts}>
-          <AppText variant="bodyStrong" numberOfLines={1}>
+          <AppText variant="bodyStrong" color="primary" numberOfLines={1}>
             {toast.title}
           </AppText>
           {toast.message && (
@@ -70,7 +70,7 @@ function ToastItem({ toast }: { toast: Toast }) {
             </AppText>
           )}
         </View>
-        {toast.href && <Icon name="chevron-forward" size={18} color="textSubtle" />}
+        {toast.href && <Icon name="chevron-forward" size={18} color="primary" />}
       </Pressable>
     </Animated.View>
   );
@@ -94,8 +94,8 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
   },
   texts: { flex: 1, gap: 2 },
 });

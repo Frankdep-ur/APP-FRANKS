@@ -2,13 +2,13 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, Button, Icon, Screen, TextField } from '@/components/ui';
+import { AppText, Button, Icon, PageHeading, Screen, TextField } from '@/components/ui';
 import { validateAge, validateName } from '@/domain/rules';
 import type { Gender } from '@/domain/types';
 import { signupDraftStore } from '@/features/auth';
 import { authService } from '@/services/api';
 import { errorMessage } from '@/services/errors';
-import { colors, radius, spacing } from '@/theme';
+import { colors, fonts, radius, shadows, spacing } from '@/theme';
 import { formatPhoneBR, isValidPhoneBR, onlyDigits } from '@/utils/phone';
 
 type Mode = 'signup' | 'login';
@@ -77,21 +77,23 @@ export default function SignupScreen() {
         <Button
           testID="signup-submit"
           title="Enviar código por SMS"
-          icon="chatbox-ellipses"
+          icon="chatbox-ellipses-outline"
           onPress={submit}
           loading={submitting}
           fullWidth
           size="lg"
         />
       }>
-      <View style={styles.intro}>
-        <AppText variant="title">{isSignup ? 'Crie sua conta' : 'Entre com seu telefone'}</AppText>
-        <AppText color="textMuted">
-          {isSignup
+      <PageHeading
+        eyebrow={isSignup ? 'Passo 1 de 3 · Sobre você' : 'Bem-vindo(a) de volta'}
+        title={isSignup ? 'Crie sua conta' : 'Entre com seu telefone'}
+        description={
+          isSignup
             ? 'Usamos o seu celular para confirmar que você é uma pessoa real. Nada é publicado sem sua permissão.'
-            : 'Enviaremos um código por SMS para confirmar que é você.'}
-        </AppText>
-      </View>
+            : 'Enviaremos um código por SMS para confirmar que é você.'
+        }
+        divider
+      />
 
       {isSignup && (
         <>
@@ -118,13 +120,15 @@ export default function SignupScreen() {
             hint="É preciso ter 18 anos ou mais."
           />
           <View style={styles.genderBlock}>
-            <AppText variant="bodyStrong">Eu sou</AppText>
+            <AppText variant="label" color="primary">
+              Eu sou
+            </AppText>
             <View style={styles.genderRow}>
               <GenderOption
                 testID="gender-male"
                 label="Homem"
                 description="Crio encontros"
-                icon="man"
+                icon="man-outline"
                 selected={gender === 'male'}
                 onPress={() => setGender('male')}
               />
@@ -132,7 +136,7 @@ export default function SignupScreen() {
                 testID="gender-female"
                 label="Mulher"
                 description="Confirmo interesse"
-                icon="woman"
+                icon="woman-outline"
                 selected={gender === 'female'}
                 onPress={() => setGender('female')}
               />
@@ -155,7 +159,7 @@ export default function SignupScreen() {
         keyboardType="phone-pad"
         autoComplete="tel"
         textContentType="telephoneNumber"
-        leftIcon="call"
+        leftIcon="call-outline"
         error={errors.phone}
       />
 
@@ -185,7 +189,7 @@ function GenderOption({
 }: {
   label: string;
   description: string;
-  icon: 'man' | 'woman';
+  icon: 'man-outline' | 'woman-outline';
   selected: boolean;
   onPress: () => void;
   testID?: string;
@@ -197,8 +201,12 @@ function GenderOption({
       accessibilityState={{ checked: selected }}
       onPress={onPress}
       style={[styles.gender, selected && styles.genderSelected]}>
-      <Icon name={icon} size={26} color={selected ? 'primary' : 'textMuted'} />
-      <AppText variant="bodyStrong">{label}</AppText>
+      <View style={[styles.genderIcon, selected && styles.genderIconSelected]}>
+        <Icon name={icon} size={24} color={selected ? 'primary' : 'textSubtle'} />
+      </View>
+      <AppText variant="subtitle" color={selected ? 'primary' : 'text'}>
+        {label}
+      </AppText>
       <AppText variant="caption" color="textMuted">
         {description}
       </AppText>
@@ -207,20 +215,30 @@ function GenderOption({
 }
 
 const styles = StyleSheet.create({
-  intro: { gap: spacing.xs },
   genderBlock: { gap: spacing.sm },
   genderRow: { flexDirection: 'row', gap: spacing.md },
   gender: {
     flex: 1,
     alignItems: 'center',
-    gap: 2,
+    gap: spacing.xs,
     paddingVertical: spacing.lg,
     borderRadius: radius.lg,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  genderSelected: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
+  genderSelected: { borderColor: colors.primary, backgroundColor: colors.primarySoft, ...shadows.glow },
+  genderIcon: {
+    width: 52,
+    height: 52,
+    marginBottom: spacing.xs,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 26,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  genderIconSelected: { borderColor: colors.primary },
   switch: { flexDirection: 'row', justifyContent: 'center', gap: spacing.xs, paddingVertical: spacing.sm },
-  bold: { fontWeight: '700' },
+  bold: { fontFamily: fonts.sansSemiBold },
 });

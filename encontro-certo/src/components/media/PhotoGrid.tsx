@@ -6,7 +6,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { Dialog } from '@/components/ui/Dialog';
 import { Icon } from '@/components/ui/Icon';
-import { colors, radius, spacing } from '@/theme';
+import { colors, fonts, radius, spacing } from '@/theme';
 
 interface PhotoGridProps {
   photos: string[];
@@ -78,12 +78,12 @@ export function PhotoGrid({ photos, onChange, min, max, disabled = false }: Phot
                 style={styles.slot}>
                 <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
                 <View style={styles.indexBadge}>
-                  <AppText variant="caption" color="white" style={styles.bold}>
+                  <AppText variant="caption" color="primary" style={styles.bold}>
                     {i === 0 ? 'Principal' : i + 1}
                   </AppText>
                 </View>
                 <View style={styles.editBadge}>
-                  <Icon name="ellipsis-horizontal" size={14} color="text" />
+                  <Icon name="ellipsis-horizontal" size={14} color="primary" />
                 </View>
               </Pressable>
             );
@@ -103,9 +103,9 @@ export function PhotoGrid({ photos, onChange, min, max, disabled = false }: Phot
               ) : (
                 <>
                   <View style={[styles.plus, required && styles.plusRequired]}>
-                    <Icon name="add" size={22} color={required ? 'textOnPrimary' : 'primary'} />
+                    <Icon name="add" size={22} color="primary" />
                   </View>
-                  <AppText variant="caption" color={required ? 'primaryDark' : 'textMuted'}>
+                  <AppText variant="label" color={required ? 'primary' : 'textSubtle'} style={styles.slotLabel}>
                     {required ? 'Obrigatória' : 'Opcional'}
                   </AppText>
                 </>
@@ -147,23 +147,24 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   empty: {
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
+    borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.surface,
-    gap: spacing.xs,
+    backgroundColor: colors.surfaceMuted,
+    gap: spacing.sm,
   },
-  emptyRequired: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
-  emptyIdle: { opacity: 0.6 },
+  emptyRequired: { borderColor: colors.borderStrong },
+  emptyIdle: { opacity: 0.55 },
   plus: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.primarySoft,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    borderWidth: 1,
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  plusRequired: { backgroundColor: colors.primary },
+  plusRequired: { borderColor: colors.primary, borderWidth: 1.5 },
+  slotLabel: { fontSize: 9, letterSpacing: 1.6 },
   indexBadge: {
     position: 'absolute',
     left: 6,
@@ -171,7 +172,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: radius.pill,
-    backgroundColor: 'rgba(0,0,0,0.55)',
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: 'rgba(5, 7, 10, 0.7)',
   },
   editBadge: {
     position: 'absolute',
@@ -180,9 +183,11 @@ const styles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: 'rgba(255,255,255,0.9)',
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: 'rgba(5, 7, 10, 0.7)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  bold: { fontWeight: '700' },
+  bold: { fontFamily: fonts.sansSemiBold },
 });

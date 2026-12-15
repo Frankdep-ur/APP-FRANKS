@@ -1,7 +1,7 @@
 import { useState, type Ref } from 'react';
 import { StyleSheet, TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
 
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, radius, shadows, spacing, typography } from '@/theme';
 
 import { AppText } from './AppText';
 import { Icon, type IconName } from './Icon';
@@ -30,7 +30,7 @@ export function TextField({
   return (
     <View style={styles.wrapper}>
       {label && (
-        <AppText variant="bodyStrong" style={styles.label}>
+        <AppText variant="label" color="primary" style={styles.label}>
           {label}
         </AppText>
       )}
@@ -41,10 +41,12 @@ export function TextField({
           focused && styles.focused,
           error ? styles.errored : null,
         ]}>
-        {leftIcon && <Icon name={leftIcon} size={18} color="textMuted" />}
+        {leftIcon && <Icon name={leftIcon} size={18} color={focused ? 'primary' : 'textSubtle'} />}
         <TextInput
           ref={ref}
           placeholderTextColor={colors.textSubtle}
+          selectionColor={colors.primary}
+          cursorColor={colors.primary}
           style={[styles.input, multiline && styles.inputMultiline, style]}
           multiline={multiline}
           onFocus={(e) => {
@@ -72,21 +74,21 @@ export function TextField({
 }
 
 const styles = StyleSheet.create({
-  wrapper: { gap: spacing.xs },
-  label: { marginBottom: 2 },
+  wrapper: { gap: spacing.sm },
+  label: { marginBottom: spacing.xxs },
   field: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    minHeight: 50,
+    minHeight: 52,
     paddingHorizontal: spacing.md,
     borderRadius: radius.md,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
   multiline: { alignItems: 'flex-start', paddingVertical: spacing.sm },
-  focused: { borderColor: colors.primary },
+  focused: { borderColor: colors.primaryLight, ...shadows.glow },
   errored: { borderColor: colors.danger },
   input: {
     flex: 1,
@@ -95,6 +97,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     // Remove o contorno de foco padrão do navegador (a borda do campo já indica o foco).
     outlineWidth: 0,
+    outlineColor: 'transparent',
   },
   inputMultiline: { minHeight: 72, textAlignVertical: 'top' },
 });

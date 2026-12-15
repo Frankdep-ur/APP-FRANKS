@@ -1,4 +1,5 @@
-import { DefaultTheme, Stack, ThemeProvider, useRouter } from 'expo-router';
+import { useFonts } from 'expo-font';
+import { DarkTheme, Stack, ThemeProvider, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -8,44 +9,58 @@ import { GateProvider } from '@/features/auth';
 import { NotificationsListener } from '@/features/notifications/NotificationsListener';
 import { bootstrapApp } from '@/services/bootstrap';
 import { sessionStore } from '@/store/session';
-import { colors } from '@/theme';
+import { colors, fontAssets, fonts } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
 const navigationTheme = {
-  ...DefaultTheme,
+  ...DarkTheme,
+  dark: true,
   colors: {
-    ...DefaultTheme.colors,
+    ...DarkTheme.colors,
     primary: colors.primary,
     background: colors.background,
-    card: colors.surface,
+    card: colors.background,
     text: colors.text,
     border: colors.border,
+    notification: colors.primary,
   },
-};
+  fonts: {
+    regular: { fontFamily: fonts.sans, fontWeight: 'normal' },
+    medium: { fontFamily: fonts.sansMedium, fontWeight: 'normal' },
+    bold: { fontFamily: fonts.sansSemiBold, fontWeight: 'normal' },
+    heavy: { fontFamily: fonts.sansBold, fontWeight: 'normal' },
+  },
+} satisfies typeof DarkTheme;
 
 export default function RootLayout() {
-  const [ready, setReady] = useState(false);
+  const [dataReady, setDataReady] = useState(false);
+  const [fontsLoaded, fontError] = useFonts(fontAssets);
+  const ready = dataReady && (fontsLoaded || fontError !== null);
 
   useEffect(() => {
     bootstrapApp()
       .catch((error) => console.warn('[bootstrap]', error))
-      .finally(() => {
-        setReady(true);
-        SplashScreen.hideAsync();
-      });
+      .finally(() => setDataReady(true));
   }, []);
+
+  useEffect(() => {
+    if (fontError) console.warn('[fonts]', fontError);
+    if (ready) SplashScreen.hideAsync();
+  }, [ready, fontError]);
 
   if (!ready) return null;
 
   return (
     <ThemeProvider value={navigationTheme}>
       <GateProvider>
-        <StatusBar style="dark" />
+        <StatusBar style="light" />
         <Stack
           screenOptions={{
             headerTintColor: colors.primary,
-            headerTitleStyle: { color: colors.text, fontWeight: '700' },
+            headerTitleStyle: { color: colors.primary, fontFamily: fonts.serifSemiBold, fontSize: 19 },
+            headerTitleAlign: 'center',
+            headerBackButtonDisplayMode: 'minimal',
             headerStyle: { backgroundColor: colors.background },
             headerShadowVisible: false,
             contentStyle: { backgroundColor: colors.background },

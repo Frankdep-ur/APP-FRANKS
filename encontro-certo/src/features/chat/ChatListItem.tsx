@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { AppText, Avatar, Card } from '@/components/ui';
-import { colors, spacing } from '@/theme';
+import { colors, fonts, spacing } from '@/theme';
 import { formatDayLabel, formatTimeAgo } from '@/utils/date';
 
 import type { ChatView } from './hooks';
@@ -10,10 +10,10 @@ export function ChatListItem({ view, onPress }: { view: ChatView; onPress: () =>
   const { other, otherPhoto, lastMessage, unread, eventView } = view;
   return (
     <Card onPress={onPress} style={styles.card} testID={`chat-item-${view.chat.id}`}>
-      <Avatar uri={otherPhoto} name={other.name} size={54} ring={unread > 0} />
+      <Avatar uri={otherPhoto} name={other.name} size={54} ring />
       <View style={styles.body}>
         <View style={styles.titleRow}>
-          <AppText variant="bodyStrong" numberOfLines={1} style={styles.flex}>
+          <AppText numberOfLines={1} style={[styles.flex, styles.name]}>
             {other.name}
           </AppText>
           {lastMessage && (
@@ -51,7 +51,8 @@ const styles = StyleSheet.create({
   body: { flex: 1, gap: 2 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
-  bold: { fontWeight: '700' },
+  bold: { fontFamily: fonts.sansSemiBold },
+  name: { fontFamily: fonts.serifSemiBold, fontSize: 18, lineHeight: 23 },
   unread: {
     minWidth: 20,
     height: 20,

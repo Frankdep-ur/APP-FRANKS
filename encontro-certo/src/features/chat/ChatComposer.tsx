@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/ui';
 import { MAX_MESSAGE_LENGTH } from '@/domain/rules';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, gradients, radius, spacing, typography } from '@/theme';
 
 interface ChatComposerProps {
   onSend: (text: string) => Promise<void> | void;
@@ -38,6 +38,8 @@ export function ChatComposer({ onSend }: ChatComposerProps) {
         onChangeText={setText}
         placeholder="Escreva uma mensagem..."
         placeholderTextColor={colors.textSubtle}
+        selectionColor={colors.primary}
+        cursorColor={colors.primary}
         style={styles.input}
         multiline
         maxLength={MAX_MESSAGE_LENGTH}
@@ -51,8 +53,8 @@ export function ChatComposer({ onSend }: ChatComposerProps) {
         accessibilityLabel="Enviar mensagem"
         disabled={!canSend}
         onPress={send}
-        style={[styles.send, !canSend && styles.sendDisabled]}>
-        <Icon name="send" size={18} color="textOnPrimary" />
+        style={[styles.send, canSend ? styles.sendActive : styles.sendDisabled]}>
+        <Icon name="paper-plane" size={18} color={canSend ? 'textOnPrimary' : 'textSubtle'} />
       </Pressable>
     </View>
   );
@@ -65,9 +67,9 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingHorizontal: spacing.md,
     paddingTop: spacing.sm,
-    backgroundColor: colors.surface,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
+    backgroundColor: colors.background,
+    borderTopWidth: 1,
+    borderTopColor: colors.hairline,
   },
   input: {
     flex: 1,
@@ -79,16 +81,19 @@ const styles = StyleSheet.create({
     paddingTop: 11,
     paddingBottom: 11,
     borderRadius: radius.lg,
-    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
     outlineWidth: 0,
+    outlineColor: 'transparent',
   },
   send: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  sendDisabled: { opacity: 0.4 },
+  sendActive: { backgroundColor: colors.primary, backgroundImage: gradients.gold },
+  sendDisabled: { backgroundColor: colors.surfaceMuted, borderWidth: 1, borderColor: colors.border },
 });

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
 
 import { AppText } from '@/components/ui';
-import { colors, radius, spacing } from '@/theme';
+import { colors, fonts, radius, shadows, spacing } from '@/theme';
 
 interface CodeInputProps {
   value: string;
@@ -24,7 +24,9 @@ export function CodeInput({ value, onChange, length = 6, error = false, autoFocu
         const active = focused && (i === value.length || (i === length - 1 && value.length === length));
         return (
           <View key={i} style={[styles.box, active && styles.boxActive, error && styles.boxError]}>
-            <AppText variant="title">{digits[i] ?? ''}</AppText>
+            <AppText color="primary" style={styles.digit}>
+              {digits[i] ?? ''}
+            </AppText>
           </View>
         );
       })}
@@ -53,13 +55,14 @@ const styles = StyleSheet.create({
     width: 46,
     height: 56,
     borderRadius: radius.md,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  boxActive: { borderColor: colors.primary },
+  digit: { fontFamily: fonts.serifSemiBold, fontSize: 26, lineHeight: 32 },
+  boxActive: { borderColor: colors.primaryLight, ...shadows.glow },
   boxError: { borderColor: colors.danger },
   hiddenInput: { ...StyleSheet.absoluteFill, opacity: 0.01, color: 'transparent' },
 });

@@ -3,14 +3,14 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { showToast } from '@/components/feedback';
-import { AppText, Button, EmptyState, Icon, Screen } from '@/components/ui';
+import { AppText, Button, EmptyState, Icon, PageHeading, Screen } from '@/components/ui';
 import { config } from '@/config';
 import { MIN_PHOTOS } from '@/domain/rules';
 import { CodeInput, signupDraftStore, useExitAuthFlow } from '@/features/auth';
 import { authService } from '@/services/api';
 import { errorMessage } from '@/services/errors';
 import { useStoreState } from '@/store/createStore';
-import { colors, radius, spacing } from '@/theme';
+import { colors, fonts, radius, spacing } from '@/theme';
 import { maskPhone } from '@/utils/phone';
 
 const CODE_LENGTH = 6;
@@ -117,26 +117,38 @@ export default function VerifyScreen() {
           size="lg"
         />
       }>
-      <View style={styles.intro}>
-        <AppText variant="title">Digite o código</AppText>
-        <AppText color="textMuted">
-          Enviamos um SMS com 6 dígitos para{' '}
-          <AppText variant="bodyStrong">{maskPhone(draft.phone)}</AppText>.
-        </AppText>
-      </View>
+      <PageHeading
+        eyebrow={draft.mode === 'signup' ? 'Passo 2 de 3 · Verificação' : 'Verificação'}
+        title="Digite o código"
+        description={
+          <AppText color="textMuted">
+            Enviamos um SMS com 6 dígitos para{' '}
+            <AppText variant="bodyStrong" color="primaryLight">
+              {maskPhone(draft.phone)}
+            </AppText>
+            .
+          </AppText>
+        }
+        divider
+      />
 
       {config.demoTools && draft.debugCode && (
         <View style={styles.demo} testID="sms-demo-box">
-          <Icon name="construct" size={18} color="warning" />
+          <View style={styles.demoIcon}>
+            <Icon name="chatbox-ellipses-outline" size={18} color="primary" />
+          </View>
           <View style={styles.flex}>
-            <AppText variant="caption" color="warning" style={styles.bold}>
-              SMS SIMULADO (modo demonstração)
+            <AppText variant="label" color="textSubtle">
+              SMS simulado · demonstração
             </AppText>
             <AppText>
-              Seu código é <AppText variant="bodyStrong">{draft.debugCode}</AppText>
+              Seu código é{' '}
+              <AppText color="primary" style={styles.demoCode}>
+                {draft.debugCode}
+              </AppText>
             </AppText>
           </View>
-          <Button title="Preencher" size="sm" variant="outline" onPress={() => onChangeCode(draft.debugCode!)} />
+          <Button title="Preencher" size="sm" variant="secondary" onPress={() => onChangeCode(draft.debugCode!)} />
         </View>
       )}
 
@@ -167,18 +179,28 @@ export default function VerifyScreen() {
 }
 
 const styles = StyleSheet.create({
-  intro: { gap: spacing.xs },
   flex: { flex: 1 },
-  bold: { fontWeight: '700' },
+  bold: { fontFamily: fonts.sansSemiBold },
   demo: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     padding: spacing.md,
     borderRadius: radius.lg,
-    backgroundColor: colors.warningSoft,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#F6D9AE',
+    borderStyle: 'dashed',
+    borderColor: colors.border,
   },
+  demoIcon: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  demoCode: { fontFamily: fonts.serifSemiBold, fontSize: 17, letterSpacing: 2 },
   resendRow: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: spacing.xs },
 });

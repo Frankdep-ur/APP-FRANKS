@@ -32,7 +32,7 @@ export function RequirementsChecklist({ status }: { status: RequirementsStatus }
       {items.map((item) => (
         <View key={item.label} style={styles.row}>
           <View style={[styles.check, item.done ? styles.done : styles.pending]}>
-            <Icon name={item.done ? 'checkmark' : 'ellipse-outline'} size={14} color={item.done ? 'textOnPrimary' : 'textSubtle'} />
+            {item.done && <Icon name="checkmark" size={14} color="textOnPrimary" />}
           </View>
           <View style={styles.texts}>
             <AppText variant="bodyStrong" color={item.done ? 'textMuted' : 'text'} style={item.done && styles.strike}>
@@ -54,8 +54,8 @@ const styles = StyleSheet.create({
   list: { gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   check: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
-  done: { backgroundColor: colors.success },
-  pending: { backgroundColor: colors.surfaceMuted, borderWidth: 1, borderColor: colors.border },
+  done: { backgroundColor: colors.primary },
+  pending: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.borderStrong },
   texts: { flex: 1, gap: 1 },
   strike: { textDecorationLine: 'line-through' },
 });

@@ -4,14 +4,14 @@ import { StyleSheet, View } from 'react-native';
 
 import { showToast } from '@/components/feedback';
 import { PhotoGrid } from '@/components/media';
-import { AppText, Button, EmptyState, Icon, Screen } from '@/components/ui';
+import { AppText, Button, EmptyState, Icon, PageHeading, Screen } from '@/components/ui';
 import { config } from '@/config';
 import { MAX_PHOTOS, MIN_PHOTOS } from '@/domain/rules';
 import { useExitAuthFlow, useRequirements } from '@/features/auth';
 import { samplePhotosFor } from '@/mocks/users';
 import { userService } from '@/services/api';
 import { errorMessage } from '@/services/errors';
-import { colors, radius, spacing } from '@/theme';
+import { colors, fonts, gradients, radius, spacing } from '@/theme';
 
 const TIPS = [
   'A primeira foto é a principal: rosto visível e boa luz.',
@@ -77,7 +77,7 @@ export default function PhotosScreen() {
           <Button
             testID="photos-finish"
             title={missing > 0 ? `Adicione mais ${missing} ${missing === 1 ? 'foto' : 'fotos'}` : 'Concluir'}
-            icon={missing > 0 ? 'images' : 'checkmark-circle'}
+            icon={missing > 0 ? 'images-outline' : 'checkmark-circle-outline'}
             disabled={missing > 0}
             loading={saving}
             onPress={finish}
@@ -87,22 +87,28 @@ export default function PhotosScreen() {
           <Button testID="photos-later" title="Fazer isso depois" variant="ghost" onPress={leave} fullWidth />
         </View>
       }>
-      <View style={styles.intro}>
-        <AppText variant="title">Mostre quem você é</AppText>
-        <AppText color="textMuted">
-          Envie de {MIN_PHOTOS} a {MAX_PHOTOS} fotos. Sem as {MIN_PHOTOS} fotos você continua navegando, mas não pode
-          criar encontros, confirmar interesse nem conversar.
-        </AppText>
-      </View>
+      <PageHeading
+        eyebrow={flow === 'signup' ? 'Passo 3 de 3 · Galeria' : 'Sua galeria'}
+        title="Fotos de encontro"
+        description={`Envie de ${MIN_PHOTOS} a ${MAX_PHOTOS} fotos. Sem as ${MIN_PHOTOS} fotos você continua navegando, mas não pode criar encontros, confirmar interesse nem conversar.`}
+      />
 
-      <View style={styles.progressRow}>
+      <View style={styles.progressBlock}>
+        <View style={styles.progressRow}>
+          <AppText variant="label" color="textSubtle">
+            {missing > 0 ? `Faltam ${missing} ${missing === 1 ? 'foto' : 'fotos'}` : 'Perfil completo'}
+          </AppText>
+          <AppText color={missing > 0 ? 'primary' : 'success'} style={styles.count}>
+            {count}
+            <AppText color="textSubtle" style={styles.countTotal}>
+              /{MAX_PHOTOS}
+            </AppText>
+          </AppText>
+        </View>
         <View style={styles.progressTrack}>
           <View style={[styles.progressFill, { width: `${(Math.min(count, MAX_PHOTOS) / MAX_PHOTOS) * 100}%` }]} />
           <View style={[styles.minMarker, { left: `${(MIN_PHOTOS / MAX_PHOTOS) * 100}%` }]} />
         </View>
-        <AppText variant="bodyStrong" color={missing > 0 ? 'primary' : 'success'}>
-          {count}/{MAX_PHOTOS}
-        </AppText>
       </View>
 
       <PhotoGrid photos={user.photos} onChange={save} min={MIN_PHOTOS} max={MAX_PHOTOS} disabled={saving} />
@@ -113,15 +119,18 @@ export default function PhotosScreen() {
           title="Usar fotos de exemplo (demonstração)"
           variant="outline"
           size="sm"
-          icon="construct"
+          icon="sparkles-outline"
           onPress={fillSamples}
         />
       )}
 
       <View style={styles.tips}>
+        <AppText variant="label" color="primary">
+          Dicas para se destacar
+        </AppText>
         {TIPS.map((tip) => (
           <View key={tip} style={styles.tip}>
-            <Icon name="bulb-outline" size={16} color="accent" />
+            <Icon name="diamond-outline" size={14} color="primary" />
             <AppText variant="caption" color="textMuted" style={styles.flex}>
               {tip}
             </AppText>
@@ -133,27 +142,34 @@ export default function PhotosScreen() {
 }
 
 const styles = StyleSheet.create({
-  intro: { gap: spacing.xs },
   footer: { gap: spacing.xs },
   flex: { flex: 1 },
-  progressRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  progressBlock: { gap: spacing.sm },
+  progressRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
+  count: { fontFamily: fonts.serifSemiBold, fontSize: 22, lineHeight: 26 },
+  countTotal: { fontFamily: fonts.serif, fontSize: 15 },
   progressTrack: {
-    flex: 1,
-    height: 8,
-    borderRadius: 4,
+    height: 4,
+    borderRadius: 2,
     backgroundColor: colors.surfaceMuted,
     overflow: 'visible',
   },
-  progressFill: { height: 8, borderRadius: 4, backgroundColor: colors.primary },
+  progressFill: { height: 4, borderRadius: 2, backgroundImage: gradients.gold },
   minMarker: {
     position: 'absolute',
-    top: -3,
-    width: 2,
-    height: 14,
-    marginLeft: -1,
-    backgroundColor: colors.text,
-    opacity: 0.4,
+    top: -4,
+    width: 1,
+    height: 12,
+    backgroundColor: colors.primaryLight,
+    opacity: 0.6,
   },
-  tips: { gap: spacing.sm, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surface },
-  tip: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
+  tips: {
+    gap: spacing.sm,
+    padding: spacing.lg,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  tip: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', paddingTop: 2 },
 });

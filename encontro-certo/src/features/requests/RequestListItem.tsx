@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText, Card, Icon } from '@/components/ui';
-import { colors, radius, spacing } from '@/theme';
+import { colors, fonts, radius, spacing } from '@/theme';
 import { formatEventDateTime, formatTimeAgo } from '@/utils/date';
 
 import type { RequestView } from './hooks';
@@ -28,21 +28,35 @@ export function RequestListItem({ view, perspective, onPress }: RequestListItemP
     <Card onPress={onPress} style={styles.card} testID={`request-item-${request.id}`}>
       <Image source={{ uri: photo }} style={styles.photo} contentFit="cover" transition={150} />
       <View style={styles.body}>
-        <AppText variant="bodyStrong" numberOfLines={1}>
+        <AppText numberOfLines={1} style={styles.title}>
           {title}
         </AppText>
+        {!isReceived && (
+          <AppText color="primary" numberOfLines={1} style={styles.restaurant}>
+            {eventView.restaurant.name}
+          </AppText>
+        )}
         <AppText variant="caption" color="textMuted" numberOfLines={2}>
-          {subtitle}
+          {isReceived ? subtitle : formatEventDateTime(eventView.event.startsAt)}
         </AppText>
         <RequestStatusBadge status={request.status} short={isReceived} />
       </View>
-      <Icon name="chevron-forward" size={18} color="textSubtle" />
+      <Icon name="chevron-forward" size={20} color="primary" />
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
-  photo: { width: 60, height: 76, borderRadius: radius.md, backgroundColor: colors.surfaceMuted },
-  body: { flex: 1, gap: 4 },
+  photo: {
+    width: 62,
+    height: 80,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.surfaceMuted,
+  },
+  body: { flex: 1, gap: 3 },
+  title: { fontFamily: fonts.serifSemiBold, fontSize: 18, lineHeight: 23 },
+  restaurant: { fontFamily: fonts.serif, fontSize: 16, lineHeight: 21 },
 });

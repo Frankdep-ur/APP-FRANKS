@@ -18,9 +18,9 @@ export function EmptyState({ icon, title, description, actionLabel, onAction }: 
   return (
     <View style={styles.container}>
       <View style={styles.iconWrap}>
-        <Icon name={icon} size={30} color="primary" />
+        <Icon name={icon} size={28} color="primary" />
       </View>
-      <AppText variant="subtitle" align="center">
+      <AppText variant="title" color="primary" align="center">
         {title}
       </AppText>
       {description && (
@@ -39,6 +39,8 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
     backgroundColor: colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',

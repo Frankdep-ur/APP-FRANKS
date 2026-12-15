@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { Icon } from '@/components/ui/Icon';
-import { colors, radius, spacing } from '@/theme';
+import { colors, fonts, radius, spacing } from '@/theme';
 
 interface PhotoSelectGridProps {
   photos: string[];
@@ -29,7 +29,7 @@ export function PhotoSelectGrid({ photos, selected, onSelect }: PhotoSelectGridP
             <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
             {i === 0 && (
               <View style={styles.mainTag}>
-                <AppText variant="caption" color="white" style={styles.bold}>
+                <AppText variant="caption" color="primary" style={styles.bold}>
                   Principal
                 </AppText>
               </View>
@@ -51,8 +51,8 @@ const styles = StyleSheet.create({
     aspectRatio: 3 / 4,
     borderRadius: radius.md,
     overflow: 'hidden',
-    borderWidth: 3,
-    borderColor: 'transparent',
+    borderWidth: 2,
+    borderColor: colors.border,
     backgroundColor: colors.surfaceMuted,
   },
   itemSelected: { borderColor: colors.primary },
@@ -63,7 +63,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: radius.pill,
-    backgroundColor: 'rgba(0,0,0,0.55)',
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: 'rgba(5, 7, 10, 0.7)',
   },
   check: {
     position: 'absolute',
@@ -72,12 +74,12 @@ const styles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    borderWidth: 2,
-    borderColor: colors.white,
-    backgroundColor: 'rgba(0,0,0,0.25)',
+    borderWidth: 1.5,
+    borderColor: colors.text,
+    backgroundColor: 'rgba(5, 7, 10, 0.4)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   checkSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
-  bold: { fontWeight: '700' },
+  bold: { fontFamily: fonts.sansSemiBold },
 });

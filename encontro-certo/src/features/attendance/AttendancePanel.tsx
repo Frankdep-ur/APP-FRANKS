@@ -46,8 +46,10 @@ export function AttendancePanel({ view }: { view: EventView }) {
   return (
     <Card style={styles.card} testID="attendance-panel">
       <View style={styles.header}>
-        <Icon name="checkmark-done-circle" size={22} color="primary" />
-        <AppText variant="subtitle">Presença no encontro</AppText>
+        <Icon name="checkmark-done-circle-outline" size={22} color="primary" />
+        <AppText variant="subtitle" color="primary">
+          Presença no encontro
+        </AppText>
       </View>
 
       {!available ? (
@@ -106,7 +108,7 @@ export function AttendancePanel({ view }: { view: EventView }) {
       )}
 
       <View style={styles.note}>
-        <Icon name="shield-checkmark" size={16} color="textMuted" />
+        <Icon name="shield-checkmark-outline" size={16} color="primary" />
         <AppText variant="caption" color="textMuted" style={styles.flex}>
           Registro interno e confidencial. Nesta versão, não aparecer não gera nenhuma punição.
         </AppText>

@@ -24,14 +24,16 @@ export function RestaurantPickerModal({ visible, selectedId, onSelect, onClose }
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.header}>
-          <AppText variant="title">Escolha o restaurante</AppText>
+          <AppText variant="title" color="primary">
+            Escolha o restaurante
+          </AppText>
           <Pressable accessibilityRole="button" accessibilityLabel="Fechar" onPress={onClose} hitSlop={12}>
-            <Icon name="close" size={26} color="text" />
+            <Icon name="close" size={26} color="primary" />
           </Pressable>
         </View>
         <View style={styles.search}>
           <TextField
-            leftIcon="search"
+            leftIcon="search-outline"
             placeholder="Buscar por nome, culinária ou bairro"
             value={query}
             onChangeText={setQuery}

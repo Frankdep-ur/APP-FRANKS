@@ -110,11 +110,28 @@ src/
 │   └── bootstrap.ts     # carrega dados salvos e inicia o simulador
 ├── mocks/               # restaurantes, usuários, encontros e respostas fictícias
 ├── store/               # store observável + persistência em AsyncStorage
-├── theme/               # cores, espaçamentos, tipografia, sombras
+├── theme/               # paleta premium, fontes, espaçamentos, tipografia, sombras
 ├── utils/               # datas, telefone, textos, ids
 └── config/              # flags do app
 __tests__/               # testes de regras e do servidor mock
 ```
+
+## Identidade visual
+
+O app usa um visual escuro e sofisticado, com detalhes dourados. Tudo sai dos tokens em `src/theme`, então mudar uma cor ou fonte ali muda o app inteiro.
+
+| Token | Cor | Uso |
+| --- | --- | --- |
+| Navy Profundo | `#0A0E17` | fundo principal |
+| Preto Absoluto | `#05070A` | cards e modais |
+| Ouro Clássico | `#D4AF37` | ações, títulos, ícones |
+| Ouro Claro | `#E8C872` | destaques |
+| Ouro Escuro | `#B8962E` | bordas e estados pressionados |
+| Marfim | `#F5F0E6` | texto principal |
+| Creme Suave | `#E8E0C8` | texto secundário |
+| Cinza Premium | `#8A8070` | texto terciário e placeholders |
+
+Fontes: **Playfair Display** em nomes e títulos e **Inter** no texto (via `@expo-google-fonts`). O botão principal usa um gradiente dourado, e os divisores são fios dourados com um losango no centro (`GoldDivider`).
 
 ## Trocando o mock por um backend real
 

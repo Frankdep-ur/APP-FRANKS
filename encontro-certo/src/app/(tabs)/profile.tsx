@@ -4,7 +4,21 @@ import { StyleSheet, View } from 'react-native';
 
 import { showToast } from '@/components/feedback';
 import { PhotoGrid } from '@/components/media';
-import { AppText, Avatar, Badge, Button, Card, Dialog, Screen, SectionHeader, TabHeader, TextField } from '@/components/ui';
+import { BrandMark } from '@/components/brand';
+import {
+  AppText,
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  Dialog,
+  GoldDivider,
+  Icon,
+  Screen,
+  SectionHeader,
+  TabHeader,
+  TextField,
+} from '@/components/ui';
 import { config } from '@/config';
 import { MAX_PHOTOS, MIN_PHOTOS } from '@/domain/rules';
 import { RequirementsChecklist, useRequirements } from '@/features/auth';
@@ -32,18 +46,22 @@ export default function ProfileScreen() {
 function GuestProfile() {
   const router = useRouter();
   return (
-    <Card style={styles.guest}>
-      <Avatar name="?" size={72} />
-      <AppText variant="title" align="center">
+    <Card highlight style={styles.guest}>
+      <BrandMark size={72} />
+      <AppText variant="label" color="textSubtle" align="center">
+        Acesso de visitante
+      </AppText>
+      <AppText variant="title" color="primary" align="center">
         Você está navegando como visitante
       </AppText>
+      <GoldDivider style={styles.guestDivider} />
       <AppText color="textMuted" align="center">
         Veja encontros e restaurantes à vontade. Para participar, crie sua conta com telefone verificado e 3 fotos.
       </AppText>
-      <Button title="Criar conta" icon="person-add" onPress={() => router.push('/auth/signup')} fullWidth />
+      <Button title="Criar conta" onPress={() => router.push('/auth/signup')} fullWidth size="lg" />
       <Button
         title="Já tenho conta"
-        variant="ghost"
+        variant="secondary"
         onPress={() => router.push({ pathname: '/auth/signup', params: { mode: 'login' } })}
         fullWidth
       />
@@ -69,20 +87,29 @@ function LoggedProfile() {
 
   return (
     <>
-      <Card style={styles.header}>
-        <Avatar uri={user.photos[0]} name={user.name} size={72} ring={status.isComplete} />
-        <View style={styles.flex}>
-          <AppText variant="title">
+      <Card highlight style={styles.header}>
+        <Avatar uri={user.photos[0]} name={user.name} size={112} ring />
+        <View style={styles.nameRow}>
+          <AppText variant="display" color="primary" align="center">
             {user.name}, {user.age}
           </AppText>
-          <AppText color="textMuted">{user.gender === 'male' ? 'Homem · cria encontros' : 'Mulher · confirma interesse'}</AppText>
-          <View style={styles.badges}>
-            <Badge
-              label={user.phoneVerified ? `${maskPhone(user.phone)} verificado` : 'Telefone não verificado'}
-              tone={user.phoneVerified ? 'success' : 'warning'}
-              icon={user.phoneVerified ? 'shield-checkmark' : 'alert-circle'}
-            />
-          </View>
+          {status.isComplete && <Icon name="checkmark-circle" size={22} color="primary" />}
+        </View>
+        <AppText variant="label" color="textSubtle" align="center">
+          {user.gender === 'male' ? 'Anfitrião · cria encontros' : 'Convidada · confirma interesse'}
+        </AppText>
+        <GoldDivider style={styles.headerDivider} />
+        <View style={styles.badges}>
+          <Badge
+            label={user.phoneVerified ? `${maskPhone(user.phone)} verificado` : 'Telefone não verificado'}
+            tone={user.phoneVerified ? 'success' : 'warning'}
+            icon={user.phoneVerified ? 'shield-checkmark-outline' : 'alert-circle-outline'}
+          />
+          <Badge
+            label={status.isComplete ? 'Membro verificado' : 'Perfil incompleto'}
+            tone={status.isComplete ? 'primary' : 'warning'}
+            icon={status.isComplete ? 'diamond-outline' : 'time-outline'}
+          />
         </View>
       </Card>
 
@@ -208,10 +235,12 @@ function BioCard({ initialBio }: { initialBio: string }) {
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, gap: 2 },
   guest: { alignItems: 'center', gap: spacing.md, padding: spacing.xl },
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
-  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginTop: spacing.xs },
+  guestDivider: { marginVertical: spacing.xs },
+  header: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xl },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.sm },
+  headerDivider: { marginVertical: spacing.xs, width: '70%', alignSelf: 'center' },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.xs },
   block: { gap: spacing.md },
   alignStart: { alignSelf: 'flex-start' },
 });

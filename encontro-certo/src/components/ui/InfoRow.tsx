@@ -19,7 +19,7 @@ export function InfoRow({ icon, label, value, onPress }: InfoRowProps) {
         <Icon name={icon} size={18} color="primary" />
       </View>
       <View style={styles.texts}>
-        <AppText variant="caption" color="textMuted">
+        <AppText variant="label" color="primary">
           {label}
         </AppText>
         {value && <AppText variant="bodyStrong">{value}</AppText>}
@@ -40,10 +40,12 @@ export function InfoRow({ icon, label, value, onPress }: InfoRowProps) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   iconWrap: {
-    width: 38,
-    height: 38,
-    borderRadius: radius.md,
-    backgroundColor: colors.primarySoft,
+    width: 40,
+    height: 40,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
   },

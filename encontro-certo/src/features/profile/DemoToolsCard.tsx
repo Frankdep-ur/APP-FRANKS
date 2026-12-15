@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, Switch, View } from 'react-native';
+import { Platform, StyleSheet, Switch, View } from 'react-native';
 
 import { showToast } from '@/components/feedback';
 import { AppText, Button, Card, Dialog, Icon } from '@/components/ui';
@@ -91,18 +91,23 @@ function ToggleRow({
       <Switch
         value={value}
         onValueChange={onValueChange}
-        trackColor={{ true: colors.primary, false: colors.border }}
-        thumbColor={colors.white}
+        trackColor={{ true: colors.primaryDark, false: colors.surfaceMuted }}
+        thumbColor={value ? colors.primaryLight : colors.textSubtle}
         accessibilityLabel={title}
+        {...webSwitchColors}
       />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { gap: spacing.md, borderColor: '#F6D9AE', backgroundColor: '#FFFCF7' },
+  card: { gap: spacing.md, borderColor: colors.border },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   toggleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   flex: { flex: 1 },
   stats: { flexDirection: 'row', gap: spacing.sm, alignItems: 'center' },
 });
+
+/** No navegador o Switch usa `activeThumbColor` (fora dos tipos do RN) e ignora `thumbColor` quando ligado. */
+const webSwitchColors: Record<string, unknown> =
+  Platform.OS === 'web' ? { activeThumbColor: colors.primaryLight } : {};

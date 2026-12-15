@@ -1,21 +1,24 @@
+import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { PhotoCarousel } from '@/components/media';
-import { AppText, Button, Card, EmptyState, Icon, InfoRow, Screen, SectionHeader } from '@/components/ui';
+import { AppText, Button, Card, EmptyState, GoldDivider, Icon, InfoRow, Screen, SectionHeader } from '@/components/ui';
 import { AttendancePanel } from '@/features/attendance';
 import { useCurrentUser, useGate } from '@/features/auth';
 import { SlotsBadge, useEventView, type EventView } from '@/features/events';
 import { RequestListItem, RequestStatusBadge, useEventRequests, useRequestView } from '@/features/requests';
 import { RestaurantCover, restaurantSubtitle } from '@/features/restaurants';
-import { colors, radius, spacing } from '@/theme';
-import { formatEventDateTime, formatLongDate, formatTime } from '@/utils/date';
+import { colors, fonts, radius, spacing } from '@/theme';
+import { formatEventDateTime, formatFullDate, formatTime, formatWeekday } from '@/utils/date';
 import { firstName } from '@/utils/text';
 
 export default function EventDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const view = useEventView(id);
+  const [photoIndex, setPhotoIndex] = useState(0);
 
   if (!view) {
     return (
@@ -37,29 +40,77 @@ export default function EventDetailScreen() {
     <Screen scroll edges={[]} footer={view.isHost ? undefined : <EventFooter view={view} />}>
       <PhotoCarousel
         photos={host.photos}
-        height={440}
+        height={420}
+        index={photoIndex}
+        onIndexChange={setPhotoIndex}
         accessibilityLabel={`Fotos de ${host.name}`}
         overlay={
-          <View>
-            <AppText variant="display" color="white">
-              {host.name}, {host.age}
+          <View style={styles.location}>
+            <Icon name="location" size={14} color="primary" />
+            <AppText variant="label" color="text" style={styles.locationText}>
+              {restaurant.neighborhood} · Exclusivo
             </AppText>
-            <View style={styles.verified}>
-              <Icon name="shield-checkmark" size={14} color="white" />
-              <AppText variant="caption" color="white">
-                Telefone verificado
-              </AppText>
-            </View>
           </View>
         }
       />
 
+      <View style={styles.titleBlock}>
+        <View style={styles.nameRow}>
+          <AppText variant="display" color="primary" style={styles.name}>
+            {host.name}, {host.age}
+          </AppText>
+          {host.phoneVerified && <Icon name="checkmark-circle" size={24} color="primary" />}
+        </View>
+        <View style={styles.restaurantLine}>
+          <AppText style={styles.restaurantName} numberOfLines={1}>
+            {restaurant.name}
+          </AppText>
+          <View style={styles.bar} />
+          <AppText color="textMuted" numberOfLines={1} style={styles.flexShrink}>
+            {restaurant.cuisine}
+          </AppText>
+        </View>
+      </View>
+
+      <GoldDivider ornament={false} />
+
+      <View style={styles.dateRow}>
+        <Icon name="calendar-outline" size={22} color="primary" />
+        <AppText style={styles.dateText}>
+          {formatFullDate(event.startsAt)} às {formatTime(event.startsAt)}
+        </AppText>
+        <AppText variant="caption" color="textMuted">
+          {formatWeekday(event.startsAt)}
+        </AppText>
+      </View>
+
+      {host.photos.length > 1 && (
+        <View style={styles.block}>
+          <AppText variant="label" color="primary">
+            Galeria
+          </AppText>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.gallery}>
+            {host.photos.map((uri, i) => (
+              <Pressable
+                key={`${uri}-${i}`}
+                accessibilityRole="button"
+                accessibilityLabel={`Ver foto ${i + 1}`}
+                accessibilityState={{ selected: i === photoIndex }}
+                onPress={() => setPhotoIndex(i)}
+                style={[styles.thumb, i === photoIndex && styles.thumbActive]}>
+                <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+      )}
+
       {host.bio && (
         <Card>
-          <AppText variant="label" color="textMuted">
+          <AppText variant="label" color="primary">
             Sobre {firstName(host.name)}
           </AppText>
-          <AppText style={styles.bio}>{host.bio}</AppText>
+          <AppText style={styles.bio}>“{host.bio}”</AppText>
         </Card>
       )}
 
@@ -67,21 +118,22 @@ export default function EventDetailScreen() {
         <View style={styles.restaurant}>
           <RestaurantCover restaurant={restaurant} size={56} />
           <View style={styles.flex}>
-            <AppText variant="subtitle">{restaurant.name}</AppText>
+            <AppText variant="subtitle" color="primary">
+              {restaurant.name}
+            </AppText>
             <AppText variant="caption" color="textMuted">
               {restaurantSubtitle(restaurant)}
             </AppText>
           </View>
         </View>
-        <InfoRow icon="calendar" label="Quando" value={`${formatLongDate(event.startsAt)} às ${formatTime(event.startsAt)}`} />
-        <InfoRow icon="location" label="Endereço" value={`${restaurant.address} · ${restaurant.city}`} />
+        <InfoRow icon="location-outline" label="Endereço" value={`${restaurant.address} · ${restaurant.city}`} />
         <View style={styles.slotsRow}>
-          <InfoRow icon="people" label="Vagas" value={`${event.slots} no total`} />
+          <InfoRow icon="people-outline" label="Vagas" value={`${event.slots} no total`} />
           <SlotsBadge left={view.slotsLeft} total={event.slots} />
         </View>
         <Button
           title="Ver restaurante"
-          variant="outline"
+          variant="secondary"
           size="sm"
           iconRight="chevron-forward"
           onPress={() => router.push(`/restaurant/${restaurant.id}`)}
@@ -90,8 +142,8 @@ export default function EventDetailScreen() {
 
       {event.note && (
         <View style={styles.note}>
-          <Icon name="chatbubble-ellipses" size={18} color="primary" />
-          <AppText style={styles.flex}>“{event.note}”</AppText>
+          <Icon name="chatbubble-ellipses-outline" size={18} color="primary" />
+          <AppText style={[styles.flex, styles.noteText]}>“{event.note}”</AppText>
         </View>
       )}
 
@@ -161,7 +213,7 @@ function EventFooter({ view }: { view: EventView }) {
         <Button
           title="Criar encontro neste restaurante"
           variant="secondary"
-          icon="add-circle"
+          icon="diamond-outline"
           onPress={() => router.navigate({ pathname: '/create', params: { restaurantId: event.restaurantId } })}
           fullWidth
         />
@@ -176,7 +228,7 @@ function EventFooter({ view }: { view: EventView }) {
     <Button
       testID="event-interest"
       title="Confirmar interesse"
-      icon="heart"
+      icon="heart-outline"
       size="lg"
       onPress={() => requireAccess('send_interest', () => router.push(`/interest/${event.id}`))}
       fullWidth
@@ -193,7 +245,7 @@ function AcceptedFooter({ requestId }: { requestId: string }) {
     <Button
       testID="event-open-chat"
       title="Interesse aceito · Abrir chat"
-      icon="chatbubbles"
+      icon="chatbubbles-outline"
       size="lg"
       disabled={!chatId}
       onPress={() => chatId && requireAccess('chat', () => router.push(`/chat/${chatId}`))}
@@ -204,8 +256,30 @@ function AcceptedFooter({ requestId }: { requestId: string }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  bio: { marginTop: spacing.xs },
-  verified: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
+  flexShrink: { flexShrink: 1 },
+  location: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  locationText: { letterSpacing: 2.2 },
+  titleBlock: { gap: spacing.xs },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  name: { flexShrink: 1, fontSize: 36, lineHeight: 43 },
+  restaurantLine: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  restaurantName: { fontFamily: fonts.serif, fontSize: 21, lineHeight: 27, flexShrink: 1 },
+  bar: { width: 1, height: 18, backgroundColor: colors.borderStrong },
+  dateRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, flexWrap: 'wrap' },
+  dateText: { fontSize: 17, lineHeight: 23 },
+  gallery: { gap: spacing.sm },
+  thumb: {
+    width: 84,
+    height: 120,
+    borderRadius: radius.md,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceMuted,
+  },
+  thumbActive: { borderColor: colors.primary, borderWidth: 1.5 },
+  bio: { marginTop: spacing.xs, fontFamily: fonts.serifItalic, fontSize: 17, lineHeight: 25 },
+  noteText: { fontFamily: fonts.serifItalic, fontSize: 16, lineHeight: 23 },
   block: { gap: spacing.md },
   restaurant: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   slotsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
@@ -214,6 +288,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     padding: spacing.lg,
     borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
     backgroundColor: colors.primarySoft,
   },
   footerCol: { gap: spacing.sm, alignItems: 'center' },

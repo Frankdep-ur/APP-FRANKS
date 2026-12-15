@@ -36,7 +36,7 @@ export function Dialog({ visible, title, message, icon, actions, onDismiss, chil
               <Icon name={icon} size={26} color="primary" />
             </View>
           )}
-          <AppText variant="title" align="center">
+          <AppText variant="title" color="primary" align="center">
             {title}
           </AppText>
           {message && (
@@ -76,6 +76,8 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     backgroundColor: colors.surface,
     borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
     padding: spacing.xl,
     gap: spacing.md,
   },
@@ -84,6 +86,8 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
     backgroundColor: colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',

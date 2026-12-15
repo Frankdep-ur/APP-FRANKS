@@ -8,7 +8,7 @@ import { LockedNotice, useCurrentUser, useRequirements } from '@/features/auth';
 import { ChatComposer, MessageBubble, useChat } from '@/features/chat';
 import { chatService } from '@/services/api';
 import { errorMessage } from '@/services/errors';
-import { colors, maxContentWidth, spacing } from '@/theme';
+import { colors, fonts, maxContentWidth, spacing } from '@/theme';
 import { formatEventDateTime } from '@/utils/date';
 
 /** Chat 1:1 liberado quando o anfitrião aceita o interesse. */
@@ -66,16 +66,16 @@ export default function ChatScreen() {
         accessibilityRole="button"
         onPress={() => router.push(`/event/${eventView.event.id}`)}
         style={styles.eventBar}>
-        <Avatar uri={otherPhoto} name={other.name} size={36} />
+        <Avatar uri={otherPhoto} name={other.name} size={40} ring />
         <View style={styles.flex}>
-          <AppText variant="bodyStrong" numberOfLines={1}>
+          <AppText color="primary" numberOfLines={1} style={styles.restaurant}>
             {eventView.restaurant.name}
           </AppText>
           <AppText variant="caption" color="textMuted" numberOfLines={1}>
             {formatEventDateTime(eventView.event.startsAt)} · {eventView.restaurant.neighborhood}
           </AppText>
         </View>
-        <Icon name="chevron-forward" size={18} color="textSubtle" />
+        <Icon name="chevron-forward" size={18} color="primary" />
       </Pressable>
 
       <KeyboardAvoidingView
@@ -106,9 +106,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
     backgroundColor: colors.surface,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
+  restaurant: { fontFamily: fonts.serifSemiBold, fontSize: 16, lineHeight: 21 },
   messages: {
     padding: spacing.lg,
     width: '100%',

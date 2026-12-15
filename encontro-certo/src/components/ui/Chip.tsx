@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, radius, spacing } from '@/theme';
+import { colors, fonts, radius, spacing } from '@/theme';
 
 import { AppText } from './AppText';
 import { Icon, type IconName } from './Icon';
@@ -32,13 +32,13 @@ export function Chip({ label, sublabel, selected = false, disabled = false, icon
         pressed && styles.pressed,
       ]}>
       <View style={styles.row}>
-        {icon && <Icon name={icon} size={14} color={selected ? 'textOnPrimary' : 'textMuted'} />}
-        <AppText variant="caption" color={selected ? 'textOnPrimary' : 'text'} style={styles.label}>
+        {icon && <Icon name={icon} size={14} color={selected ? 'primary' : 'textMuted'} />}
+        <AppText variant="caption" color={selected ? 'primary' : 'text'} style={styles.label}>
           {label}
         </AppText>
       </View>
       {sublabel && (
-        <AppText variant="caption" color={selected ? 'textOnPrimary' : 'textMuted'}>
+        <AppText variant="caption" color={selected ? 'primaryLight' : 'textMuted'}>
           {sublabel}
         </AppText>
       )}
@@ -53,14 +53,14 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.surface,
+    backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
   },
   tall: { borderRadius: radius.md, paddingVertical: spacing.sm, minWidth: 64 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  label: { fontWeight: '600' },
-  selected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  label: { fontFamily: fonts.sansMedium },
+  selected: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
   disabled: { opacity: 0.35 },
   pressed: { opacity: 0.8 },
 });

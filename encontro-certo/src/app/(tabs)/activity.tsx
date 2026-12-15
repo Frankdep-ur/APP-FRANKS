@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, EmptyState, Screen, SegmentedControl, TabHeader } from '@/components/ui';
+import { AppText, EmptyState, GoldDivider, Screen, SegmentedControl, TabHeader } from '@/components/ui';
 import { RequirementGate, useCurrentUser } from '@/features/auth';
 import { ChatListItem, useChats, useUnreadChatsCount } from '@/features/chat';
 import { EventListItem } from '@/features/events';
@@ -26,6 +26,7 @@ export default function ActivityScreen() {
   return (
     <Screen scroll>
       <TabHeader title="Atividade" subtitle="Solicitações e conversas dos seus encontros." />
+      <GoldDivider />
       <RequirementGate action="chat">
         <SegmentedControl<Tab>
           value={tab}
@@ -98,7 +99,7 @@ function SentRequests() {
   }
   return (
     <View style={styles.list}>
-      <AppText variant="caption" color="textMuted">
+      <AppText variant="label" color="primary">
         Interesses enviados
       </AppText>
       {sent.map((view) => (

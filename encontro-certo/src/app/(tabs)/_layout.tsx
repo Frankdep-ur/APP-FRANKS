@@ -5,7 +5,7 @@ import { Icon, type IconName } from '@/components/ui';
 import { useCurrentUser } from '@/features/auth';
 import { useUnreadChatsCount } from '@/features/chat';
 import { usePendingReceivedCount } from '@/features/requests';
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 // O tab bar sempre envia a cor como string; a tipagem (ColorValue) é mais ampla.
 function tabIcon(active: IconName, inactive: IconName) {
@@ -28,10 +28,10 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textSubtle,
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
-        tabBarLabelStyle: { fontSize: 10, fontWeight: '600' },
+        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, borderTopWidth: 1 },
+        tabBarLabelStyle: { fontSize: 10, fontFamily: fonts.sansMedium, letterSpacing: 0.3 },
       }}>
-      <Tabs.Screen name="index" options={{ title: 'Encontros', tabBarIcon: tabIcon('flame', 'flame-outline') }} />
+      <Tabs.Screen name="index" options={{ title: 'Encontros', tabBarIcon: tabIcon('home', 'home-outline') }} />
       <Tabs.Screen
         name="restaurants"
         options={{ title: 'Restaurantes', tabBarIcon: tabIcon('restaurant', 'restaurant-outline') }}
@@ -41,7 +41,7 @@ export default function TabsLayout() {
         options={{
           title: 'Criar',
           href: hideCreate ? null : undefined,
-          tabBarIcon: tabIcon('add-circle', 'add-circle-outline'),
+          tabBarIcon: tabIcon('diamond', 'diamond-outline'),
         }}
       />
       <Tabs.Screen
@@ -50,7 +50,7 @@ export default function TabsLayout() {
           title: 'Atividade',
           tabBarIcon: tabIcon('chatbubbles', 'chatbubbles-outline'),
           tabBarBadge: activityBadge > 0 ? activityBadge : undefined,
-          tabBarBadgeStyle: { backgroundColor: colors.primary },
+          tabBarBadgeStyle: { backgroundColor: colors.primary, color: colors.textOnPrimary, fontFamily: fonts.sansBold },
         }}
       />
       <Tabs.Screen name="profile" options={{ title: 'Perfil', tabBarIcon: tabIcon('person', 'person-outline') }} />

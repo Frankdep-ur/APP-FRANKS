@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { spacing } from '@/theme';
+import { fonts, spacing } from '@/theme';
 
 import { AppText } from './AppText';
 
@@ -15,7 +15,9 @@ export function SectionHeader({ title, subtitle, actionLabel, onAction }: Sectio
   return (
     <View style={styles.row}>
       <View style={styles.texts}>
-        <AppText variant="subtitle">{title}</AppText>
+        <AppText variant="subtitle" accessibilityRole="header">
+          {title}
+        </AppText>
         {subtitle && (
           <AppText variant="caption" color="textMuted">
             {subtitle}
@@ -24,8 +26,8 @@ export function SectionHeader({ title, subtitle, actionLabel, onAction }: Sectio
       </View>
       {actionLabel && onAction && (
         <Pressable accessibilityRole="button" onPress={onAction} hitSlop={8}>
-          <AppText variant="bodyStrong" color="primary">
-            {actionLabel}
+          <AppText variant="caption" color="primary" style={styles.action}>
+            {actionLabel} ›
           </AppText>
         </Pressable>
       )}
@@ -36,4 +38,5 @@ export function SectionHeader({ title, subtitle, actionLabel, onAction }: Sectio
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: spacing.md },
   texts: { flex: 1, gap: 2 },
+  action: { fontFamily: fonts.sansMedium },
 });

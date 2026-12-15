@@ -16,7 +16,7 @@ export function TabHeader({ title, subtitle, right }: TabHeaderProps) {
   return (
     <View style={styles.row}>
       <View style={styles.texts}>
-        <AppText variant="display" accessibilityRole="header">
+        <AppText variant="display" color="primary" accessibilityRole="header">
           {title}
         </AppText>
         {subtitle && <AppText color="textMuted">{subtitle}</AppText>}
