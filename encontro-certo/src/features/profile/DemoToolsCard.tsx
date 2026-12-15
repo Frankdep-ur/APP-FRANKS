@@ -1,0 +1,108 @@
+import { useState } from 'react';
+import { StyleSheet, Switch, View } from 'react-native';
+
+import { showToast } from '@/components/feedback';
+import { AppText, Button, Card, Dialog, Icon } from '@/components/ui';
+import { useAttendanceStats } from '@/features/attendance';
+import { resetDemoData } from '@/services/bootstrap';
+import { sessionActions, useSession } from '@/store/session';
+import { colors, spacing } from '@/theme';
+
+/** Ferramentas para testar o MVP sem backend (escondidas quando config.demoTools = false). */
+export function DemoToolsCard() {
+  const { demo } = useSession();
+  const stats = useAttendanceStats();
+  const [confirmReset, setConfirmReset] = useState(false);
+
+  return (
+    <Card style={styles.card}>
+      <View style={styles.header}>
+        <Icon name="construct" size={20} color="accent" />
+        <AppText variant="subtitle">Modo demonstração</AppText>
+      </View>
+      <AppText variant="caption" color="textMuted">
+        Esta versão roda sem backend: os dados são fictícios e ficam salvos só neste aparelho.
+      </AppText>
+
+      <ToggleRow
+        title="Simular outros usuários"
+        description="Homens fictícios aceitam seu interesse, mulheres fictícias se interessam pelos seus encontros e todos respondem no chat."
+        value={demo.simulateOtherUsers}
+        onValueChange={(v) => sessionActions.updateDemo({ simulateOtherUsers: v })}
+      />
+      <ToggleRow
+        title="Liberar registro de presença"
+        description="Permite registrar comparecimento/no-show antes do horário do encontro."
+        value={demo.allowEarlyAttendance}
+        onValueChange={(v) => sessionActions.updateDemo({ allowEarlyAttendance: v })}
+      />
+
+      <View style={styles.stats}>
+        <Icon name="document-lock" size={16} color="textMuted" />
+        <AppText variant="caption" color="textMuted" style={styles.flex}>
+          Registros internos de presença: {stats.total} · no-shows: {stats.noShows} (sem punição no MVP)
+        </AppText>
+      </View>
+
+      <Button title="Restaurar dados de demonstração" variant="outline" icon="refresh" onPress={() => setConfirmReset(true)} />
+
+      <Dialog
+        visible={confirmReset}
+        icon="refresh"
+        title="Restaurar dados?"
+        message="Apaga sua conta de teste, encontros, solicitações e conversas deste aparelho e recria os dados fictícios."
+        onDismiss={() => setConfirmReset(false)}
+        actions={[
+          {
+            label: 'Restaurar',
+            variant: 'danger',
+            onPress: async () => {
+              setConfirmReset(false);
+              await resetDemoData();
+              showToast({ title: 'Dados restaurados', tone: 'success' });
+            },
+          },
+          { label: 'Cancelar', variant: 'ghost', onPress: () => setConfirmReset(false) },
+        ]}
+      />
+    </Card>
+  );
+}
+
+function ToggleRow({
+  title,
+  description,
+  value,
+  onValueChange,
+}: {
+  title: string;
+  description: string;
+  value: boolean;
+  onValueChange: (value: boolean) => void;
+}) {
+  return (
+    <View style={styles.toggleRow}>
+      <View style={styles.flex}>
+        <AppText variant="bodyStrong">{title}</AppText>
+        <AppText variant="caption" color="textMuted">
+          {description}
+        </AppText>
+      </View>
+      <Switch
+        value={value}
+        onValueChange={onValueChange}
+        trackColor={{ true: colors.primary, false: colors.border }}
+        thumbColor={colors.white}
+        accessibilityLabel={title}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { gap: spacing.md, borderColor: '#F6D9AE', backgroundColor: '#FFFCF7' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  flex: { flex: 1 },
+  stats: { flexDirection: 'row', gap: spacing.sm, alignItems: 'center' },
+});
