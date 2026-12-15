@@ -6,7 +6,7 @@ Esta primeira versão **roda sem backend**. Restaurantes, usuários, encontros e
 
 ## Como rodar
 
-Requisitos: Node 20+ e o app **Expo Go** no celular (ou um emulador Android/iOS).
+Requisitos: Node.js 22.13 ou mais recente (a versão LTS atual serve) e o app **Expo Go** no celular (ou um emulador Android/iOS).
 
 ```bash
 npm install
