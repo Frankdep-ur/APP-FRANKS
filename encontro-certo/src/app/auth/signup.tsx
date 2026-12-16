@@ -153,7 +153,7 @@ export default function SignupScreen() {
       <TextField
         testID="signup-phone"
         label="Celular"
-        placeholder="(11) 98765-4321"
+        placeholder="(17) 98765-4321"
         value={phone}
         onChangeText={(t) => setPhone(formatPhoneBR(t))}
         keyboardType="phone-pad"

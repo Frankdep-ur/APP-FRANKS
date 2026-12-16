@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EmptyState, TabHeader, TextField } from '@/components/ui';
 import { RestaurantCard, useRestaurants } from '@/features/restaurants';
+import { PILOT_CITY } from '@/config';
 import { colors, maxContentWidth, spacing } from '@/theme';
 
 export default function RestaurantsScreen() {
@@ -22,9 +23,9 @@ export default function RestaurantsScreen() {
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           <View style={styles.header}>
-            <TabHeader title="Restaurantes" subtitle="Lugares parceiros para o seu encontro." />
+            <TabHeader title="Restaurantes" subtitle={`As casas selecionadas em ${PILOT_CITY}.`} />
             <TextField
-              leftIcon="search"
+              leftIcon="search-outline"
               placeholder="Buscar por nome, culinária ou bairro"
               value={query}
               onChangeText={setQuery}
@@ -32,11 +33,12 @@ export default function RestaurantsScreen() {
             />
           </View>
         }
-        ItemSeparatorComponent={() => <View style={{ height: spacing.sm }} />}
+        ItemSeparatorComponent={() => <View style={{ height: spacing.lg }} />}
         renderItem={({ item }) => (
           <RestaurantCard
             restaurant={item.restaurant}
             upcomingCount={item.upcomingCount}
+            variant="feature"
             onPress={() => router.push(`/restaurant/${item.restaurant.id}`)}
           />
         )}

@@ -4,8 +4,10 @@ import { PhotoCarousel } from '@/components/media';
 import { AppText, Badge, Button, Card, GoldDivider, Icon } from '@/components/ui';
 import type { Gender } from '@/domain/types';
 import { RequestStatusBadge } from '@/features/requests/RequestStatusBadge';
+import { restaurantSubtitle } from '@/features/restaurants/format';
+import { RestaurantCover } from '@/features/restaurants/RestaurantCover';
 import { colors, fonts, radius, spacing } from '@/theme';
-import { formatFullDate, formatTime, formatWeekday } from '@/utils/date';
+import { formatShortDate, formatTime, formatWeekday } from '@/utils/date';
 
 import type { EventView } from './selectors';
 import { SlotsBadge } from './SlotsBadge';
@@ -64,13 +66,13 @@ export function EventCard({ view, viewerGender, onOpen, onInterest }: EventCardP
         <GoldDivider style={styles.divider} />
 
         <View style={styles.restaurantRow}>
-          <Icon name="location-outline" size={20} color="primary" />
+          <RestaurantCover restaurant={restaurant} size={52} />
           <View style={styles.restaurantText}>
             <AppText variant="title" numberOfLines={1}>
               {restaurant.name}
             </AppText>
             <AppText variant="caption" color="textMuted" numberOfLines={1}>
-              Culinária {restaurant.cuisine.toLowerCase()} · {restaurant.neighborhood}
+              {restaurantSubtitle(restaurant)}
             </AppText>
           </View>
         </View>
@@ -83,7 +85,7 @@ export function EventCard({ view, viewerGender, onOpen, onInterest }: EventCardP
                 Data
               </AppText>
               <AppText style={styles.whenValue} numberOfLines={1}>
-                {formatFullDate(event.startsAt)}
+                {formatShortDate(event.startsAt)}
               </AppText>
               <AppText variant="caption" color="textMuted">
                 {formatWeekday(event.startsAt)}

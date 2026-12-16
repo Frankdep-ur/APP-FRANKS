@@ -1,8 +1,24 @@
 # Encontro Certo
 
-MVP mobile (React Native + Expo) para marcar jantares: o homem cria um encontro num restaurante parceiro, as mulheres veem no feed e demonstram interesse enviando uma das suas fotos, e ele aceita ou recusa. Ao aceitar, o chat entre os dois é liberado na hora.
+MVP mobile (React Native + Expo) para marcar jantares: o homem cria um encontro num dos restaurantes selecionados, as mulheres veem no feed e demonstram interesse enviando uma das suas fotos, e ele aceita ou recusa. Ao aceitar, o chat entre os dois é liberado na hora.
 
-Esta primeira versão **roda sem backend**. Restaurantes, usuários, encontros e conversas vêm de dados fictícios, ficam salvos no aparelho e são servidos por um "servidor" falso em `src/services/mock-server`.
+Esta primeira versão **roda sem backend**. Usuários, encontros e conversas vêm de dados fictícios, ficam salvos no aparelho e são servidos por um "servidor" falso em `src/services/mock-server`.
+
+## Piloto: São José do Rio Preto
+
+O lançamento começa em São José do Rio Preto (SP), só com três casas:
+
+| Restaurante | Onde | Instagram |
+| --- | --- | --- |
+| Cabaña Argentina | Shopping Iguatemi Rio Preto | [@cabanaargentina](https://www.instagram.com/cabanaargentina) |
+| Giardino | Av. Anísio Haddad, 8001 · Georgina Business Park | [@giardinoriopreto](https://www.instagram.com/giardinoriopreto) |
+| Salsa Rooftop | Av. Pres. Juscelino Kubitschek · Duo JK Square | [@salsarooftop](https://www.instagram.com/salsarooftop) |
+
+- O cadastro das casas fica em `src/mocks/restaurants.ts`, e a cidade em `PILOT_CITY` (`src/config`).
+- As fotos foram tiradas do Instagram de cada casa e ficam em `assets/restaurants/<casa>/1..5.jpg` (900 px de largura, recorte 4:5). O app mostra o crédito "Fotos: @perfil" na página do restaurante. **Antes do lançamento público, peça autorização de cada casa para usar nome e fotos.**
+- `src/features/restaurants/photos.ts` resolve as fotos: uma chave como `giardino/1` aponta para a imagem embutida; qualquer outro valor é tratado como URL. Assim, uma API real pode mandar URLs sem mudar as telas.
+- O app não mostra nota de avaliação, para não inventar avaliações. O campo `rating` é opcional e só deve ser preenchido com dados reais.
+- Para adicionar uma casa, coloque as fotos em `assets/restaurants/<casa>/`, registre as chaves em `photos.ts` e adicione o restaurante em `src/mocks/restaurants.ts`. O teste `__tests__/restaurants.test.ts` confere que toda foto existe.
 
 ## Ver sem instalar nada
 
@@ -97,7 +113,7 @@ src/
 ├── features/            # componentes e hooks por domínio
 │   ├── auth/            # GateProvider (bloqueio de ações), checklist, banner, CodeInput
 │   ├── events/          # EventCard, seletores de data/hora, selectors do feed
-│   ├── restaurants/     # RestaurantCard, picker, busca
+│   ├── restaurants/     # RestaurantCard, capa/fotos, picker, busca
 │   ├── requests/        # lista e status das solicitações
 │   ├── chat/            # bolhas, composer, lista de conversas
 │   ├── attendance/      # painel de presença / no-show
@@ -108,11 +124,12 @@ src/
 │   ├── api/             # camada que as telas usam (authService, eventService…)
 │   ├── mock-server/     # "backend" falso: db, regras, SMS, simulador, event bus
 │   └── bootstrap.ts     # carrega dados salvos e inicia o simulador
-├── mocks/               # restaurantes, usuários, encontros e respostas fictícias
+├── mocks/               # restaurantes do piloto, usuários, encontros e respostas fictícias
 ├── store/               # store observável + persistência em AsyncStorage
 ├── theme/               # paleta premium, fontes, espaçamentos, tipografia, sombras
 ├── utils/               # datas, telefone, textos, ids
-└── config/              # flags do app
+└── config/              # flags do app e cidade do piloto
+assets/restaurants/      # fotos das casas do piloto
 __tests__/               # testes de regras e do servidor mock
 ```
 
@@ -153,5 +170,5 @@ As telas nunca falam com o mock diretamente: elas usam os serviços de `src/serv
 
 ## Observações
 
-- As fotos das pessoas fictícias vêm de serviços públicos de placeholder (pravatar.cc e picsum.photos) e precisam de internet. Os restaurantes são fictícios.
-- Os dados ficam só no aparelho (AsyncStorage). Se os encontros de exemplo ficarem no passado, eles são recriados automaticamente ao abrir o app.
+- As fotos das pessoas fictícias vêm de serviços públicos de placeholder (pravatar.cc e picsum.photos) e precisam de internet. As fotos dos restaurantes vêm embutidas no app.
+- Os dados ficam só no aparelho (AsyncStorage). Se os encontros de exemplo ficarem no passado, eles são recriados automaticamente ao abrir o app. Quando o formato dos dados muda (`DB_STORAGE_VERSION`), os dados antigos são descartados.

@@ -1,4 +1,4 @@
-import { Image } from 'expo-image';
+import { Image, type ImageSource } from 'expo-image';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Pressable,
@@ -13,8 +13,15 @@ import {
 
 import { colors, gradients, radius, spacing } from '@/theme';
 
+/** URL (string), imagem embutida (`require`) ou fonte do expo-image. */
+export type CarouselPhoto = string | number | ImageSource;
+
+const toSource = (photo: CarouselPhoto) => (typeof photo === 'string' ? { uri: photo } : photo);
+const photoKey = (photo: CarouselPhoto, i: number) =>
+  typeof photo === 'string' ? `${photo}-${i}` : `photo-${i}`;
+
 interface PhotoCarouselProps {
-  photos: string[];
+  photos: CarouselPhoto[];
   /** Altura fixa; se omitida usa proporção 3:4 da largura. */
   height?: number;
   rounded?: boolean;
@@ -87,9 +94,9 @@ export function PhotoCarousel({
           onMomentumScrollEnd={onMomentumEnd}
           onScrollEndDrag={onMomentumEnd}
           scrollEventThrottle={32}>
-          {photos.map((uri, i) => (
-            <View key={`${uri}-${i}`} style={{ width, height: resolvedHeight }}>
-              <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
+          {photos.map((photo, i) => (
+            <View key={photoKey(photo, i)} style={{ width, height: resolvedHeight }}>
+              <Image source={toSource(photo)} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
               {photos.length > 1 && (
                 <View style={styles.tapZones}>
                   <Pressable style={styles.flex} onPress={() => goTo(i - 1)} accessibilityLabel="Foto anterior" />
@@ -104,8 +111,8 @@ export function PhotoCarousel({
 
       {photos.length > 1 && (
         <View style={styles.indicators} pointerEvents="none">
-          {photos.map((uri, i) => (
-            <View key={`${uri}-dot-${i}`} style={[styles.segment, i === index && styles.segmentActive]} />
+          {photos.map((photo, i) => (
+            <View key={`${photoKey(photo, i)}-dot`} style={[styles.segment, i === index && styles.segmentActive]} />
           ))}
         </View>
       )}

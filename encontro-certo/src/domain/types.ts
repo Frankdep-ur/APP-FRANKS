@@ -32,9 +32,17 @@ export interface Restaurant {
   city: string;
   address: string;
   priceLevel: PriceLevel;
-  rating: number;
+  /** Nota média (só quando vier de avaliações reais; o piloto não exibe nota inventada). */
+  rating?: number;
   description: string;
-  /** Nome de ícone Ionicons usado na capa. */
+  /**
+   * Fotos do restaurante, a primeira é a capa. Na API real serão URLs; no piloto
+   * são chaves de imagens embutidas no app (ver `features/restaurants/photos.ts`).
+   */
+  photos: string[];
+  /** Perfil do Instagram (sem @), usado para crédito das fotos e link. */
+  instagram?: string;
+  /** Nome de ícone Ionicons usado quando não há foto. */
   icon: string;
   coverColor: string;
 }

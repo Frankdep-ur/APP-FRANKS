@@ -77,7 +77,7 @@ describe('criação de encontro', () => {
   it('homem sem 3 fotos é bloqueado', () => {
     const man = register('male', 2);
     expectApiError(
-      () => mockServer.createEvent(man.id, { restaurantId: 'rest_sushi_kaze', startsAt: inTwoDays(), slots: 2 }),
+      () => mockServer.createEvent(man.id, { restaurantId: 'rest_salsa_rooftop', startsAt: inTwoDays(), slots: 2 }),
       'requirements_missing',
     );
   });
@@ -85,7 +85,7 @@ describe('criação de encontro', () => {
   it('mulher não cria encontros', () => {
     const woman = register('female');
     expectApiError(
-      () => mockServer.createEvent(woman.id, { restaurantId: 'rest_sushi_kaze', startsAt: inTwoDays(), slots: 2 }),
+      () => mockServer.createEvent(woman.id, { restaurantId: 'rest_salsa_rooftop', startsAt: inTwoDays(), slots: 2 }),
       'forbidden',
     );
   });
@@ -96,7 +96,7 @@ describe('criação de encontro', () => {
       () => mockServer.createEvent(man.id, { restaurantId: 'inexistente', startsAt: inTwoDays(), slots: 2 }),
       'validation',
     );
-    const event = mockServer.createEvent(man.id, { restaurantId: 'rest_sushi_kaze', startsAt: inTwoDays(), slots: 2 });
+    const event = mockServer.createEvent(man.id, { restaurantId: 'rest_salsa_rooftop', startsAt: inTwoDays(), slots: 2 });
     expect(db.getState().events[event.id]).toMatchObject({ hostId: man.id, slots: 2, status: 'active' });
   });
 });
@@ -104,7 +104,7 @@ describe('criação de encontro', () => {
 describe('interesse, aceite e chat', () => {
   function setup(slots = 1) {
     const man = register('male');
-    const event = mockServer.createEvent(man.id, { restaurantId: 'rest_lumiere', startsAt: inTwoDays(), slots });
+    const event = mockServer.createEvent(man.id, { restaurantId: 'rest_giardino', startsAt: inTwoDays(), slots });
     return { man, event };
   }
 
@@ -167,7 +167,7 @@ describe('tolerância de presença (no-show)', () => {
     const man = register('male');
     const woman = register('female');
     const stranger = register('female');
-    const event = mockServer.createEvent(man.id, { restaurantId: 'rest_terroir', startsAt: inTwoDays(), slots: 2 });
+    const event = mockServer.createEvent(man.id, { restaurantId: 'rest_cabana_argentina', startsAt: inTwoDays(), slots: 2 });
     const req = mockServer.sendInterest(woman.id, { eventId: event.id, photoUri: woman.photos[0] });
     mockServer.respondToRequest(man.id, { requestId: req.id, accept: true });
 
@@ -196,7 +196,7 @@ describe('tolerância de presença (no-show)', () => {
     );
 
     // Nenhuma consequência: ela continua podendo confirmar interesse em outros encontros.
-    const other = mockServer.createEvent(man.id, { restaurantId: 'rest_casa_mar', startsAt: inTwoDays(21), slots: 1 });
+    const other = mockServer.createEvent(man.id, { restaurantId: 'rest_giardino', startsAt: inTwoDays(21), slots: 1 });
     expect(mockServer.sendInterest(woman.id, { eventId: other.id, photoUri: woman.photos[0] }).status).toBe('pending');
     expect(db.getState().users[woman.id].phoneVerified).toBe(true);
   });
@@ -230,7 +230,7 @@ describe('simulador de outros usuários', () => {
   it('mulheres fictícias demonstram interesse no encontro criado pelo usuário', () => {
     simulator.start(() => true);
     const man = register('male');
-    const event = mockServer.createEvent(man.id, { restaurantId: 'rest_la_luna', startsAt: inTwoDays(), slots: 2 });
+    const event = mockServer.createEvent(man.id, { restaurantId: 'rest_salsa_rooftop', startsAt: inTwoDays(), slots: 2 });
 
     jest.advanceTimersByTime(30_000);
 

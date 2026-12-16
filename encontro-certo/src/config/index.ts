@@ -3,6 +3,10 @@
  * (src/services/mock-server). Para plugar uma API real, troque a
  * implementação em src/services/api mantendo as mesmas assinaturas.
  */
+
+/** Cidade do lançamento piloto: os restaurantes e encontros do app são daqui. */
+export const PILOT_CITY = 'São José do Rio Preto';
+
 export const config = {
   /** Latência simulada de rede (ms) nas chamadas ao backend mock. */
   mockLatencyMs: 350,

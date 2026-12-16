@@ -17,14 +17,14 @@ interface EventSeed {
 }
 
 const EVENT_SEEDS: EventSeed[] = [
-  { id: 'evt_seed_1', hostId: 'user_rafael', restaurantId: 'rest_bella_notte', dayOffset: 0, time: '21:00', slots: 2, note: 'Jantar tranquilo, sem pressa. Eu reservo a mesa.' },
-  { id: 'evt_seed_2', hostId: 'user_lucas', restaurantId: 'rest_sushi_kaze', dayOffset: 1, time: '20:00', slots: 1, note: 'Omakase no balcão — quem topa experimentar tudo?' },
-  { id: 'evt_seed_3', hostId: 'user_bruno', restaurantId: 'rest_terroir', dayOffset: 1, time: '19:30', slots: 3, note: 'Degustação de vinhos naturais e muita conversa.' },
-  { id: 'evt_seed_4', hostId: 'user_thiago', restaurantId: 'rest_casa_mar', dayOffset: 2, time: '20:30', slots: 2 },
-  { id: 'evt_seed_5', hostId: 'user_marcelo', restaurantId: 'rest_lumiere', dayOffset: 3, time: '20:00', slots: 1, note: 'Clássico francês. Dress code: o que te deixar confortável.' },
-  { id: 'evt_seed_6', hostId: 'user_diego', restaurantId: 'rest_la_luna', dayOffset: 4, time: '19:00', slots: 3, note: 'Tacos e margaritas para quebrar o gelo!' },
-  { id: 'evt_seed_7', hostId: 'user_rafael', restaurantId: 'rest_cafe_aurora', dayOffset: 5, time: '11:00', slots: 2, note: 'Brunch sem pressa — encontro diurno.' },
-  { id: 'evt_seed_8', hostId: 'user_lucas', restaurantId: 'rest_emporio_verde', dayOffset: 6, time: '20:00', slots: 2 },
+  { id: 'evt_seed_1', hostId: 'user_rafael', restaurantId: 'rest_cabana_argentina', dayOffset: 0, time: '21:00', slots: 2, note: 'Bife de chorizo e um bom Malbec. Eu reservo a mesa.' },
+  { id: 'evt_seed_2', hostId: 'user_lucas', restaurantId: 'rest_salsa_rooftop', dayOffset: 1, time: '20:00', slots: 1, note: 'Fim de tarde no terraço, drinks e conversa sem pressa.' },
+  { id: 'evt_seed_3', hostId: 'user_bruno', restaurantId: 'rest_cabana_argentina', dayOffset: 1, time: '19:30', slots: 3, note: 'Vinhos argentinos e muita conversa.' },
+  { id: 'evt_seed_4', hostId: 'user_thiago', restaurantId: 'rest_giardino', dayOffset: 2, time: '20:30', slots: 2 },
+  { id: 'evt_seed_5', hostId: 'user_marcelo', restaurantId: 'rest_salsa_rooftop', dayOffset: 3, time: '20:00', slots: 1, note: 'Corte na parrilla e vista da cidade. Dress code: o que te deixar confortável.' },
+  { id: 'evt_seed_6', hostId: 'user_diego', restaurantId: 'rest_giardino', dayOffset: 4, time: '19:00', slots: 3, note: 'Coquetéis autorais para quebrar o gelo!' },
+  { id: 'evt_seed_7', hostId: 'user_rafael', restaurantId: 'rest_giardino', dayOffset: 5, time: '12:30', slots: 2, note: 'Almoço de sábado sem pressa — encontro diurno.' },
+  { id: 'evt_seed_8', hostId: 'user_lucas', restaurantId: 'rest_salsa_rooftop', dayOffset: 6, time: '20:00', slots: 2 },
 ];
 
 /** Solicitações entre usuários fictícios, para que as vagas restantes variem. */

@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Wordmark } from '@/components/brand';
 import { AppText, Chip, EmptyState, GoldDivider, Icon } from '@/components/ui';
+import { PILOT_CITY } from '@/config';
 import { RequirementsBanner, useCurrentUser, useGate } from '@/features/auth';
 import { useUnreadChatsCount } from '@/features/chat';
 import { EventCard, FEED_FILTERS, useFeedEvents, type FeedFilter } from '@/features/events';
@@ -33,7 +34,7 @@ export default function FeedScreen() {
       ? 'Veja os jantares marcados — ou reserve a sua mesa.'
       : user
         ? 'Sua próxima experiência espera por você.'
-        : 'Descubra encontros exclusivos nos melhores restaurantes.';
+        : 'Descubra encontros exclusivos nos melhores restaurantes da cidade.';
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -58,6 +59,12 @@ export default function FeedScreen() {
             </View>
 
             <View style={styles.greeting}>
+              <View style={styles.city}>
+                <Icon name="location" size={12} color="primary" />
+                <AppText variant="label" color="textSubtle">
+                  {PILOT_CITY}
+                </AppText>
+              </View>
               <AppText color="primary" style={styles.greetingTitle}>
                 {greeting}
                 {user ? `, ${firstName(user.name)}` : ''}
@@ -150,6 +157,7 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.7 },
   greeting: { gap: spacing.xs },
+  city: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   greetingTitle: { fontFamily: fonts.serif, fontSize: 26, lineHeight: 32 },
   sectionRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: spacing.md },
   filters: { gap: spacing.sm },

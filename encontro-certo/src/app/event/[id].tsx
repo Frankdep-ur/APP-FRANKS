@@ -115,16 +115,17 @@ export default function EventDetailScreen() {
       )}
 
       <Card style={styles.block}>
-        <View style={styles.restaurant}>
-          <RestaurantCover restaurant={restaurant} size={56} />
-          <View style={styles.flex}>
-            <AppText variant="subtitle" color="primary">
-              {restaurant.name}
-            </AppText>
-            <AppText variant="caption" color="textMuted">
-              {restaurantSubtitle(restaurant)}
-            </AppText>
-          </View>
+        <AppText variant="label" color="primary">
+          O restaurante
+        </AppText>
+        <RestaurantCover restaurant={restaurant} wide height={180} />
+        <View>
+          <AppText variant="subtitle" color="primary">
+            {restaurant.name}
+          </AppText>
+          <AppText variant="caption" color="textMuted">
+            {restaurantSubtitle(restaurant)}
+          </AppText>
         </View>
         <InfoRow icon="location-outline" label="Endereço" value={`${restaurant.address} · ${restaurant.city}`} />
         <View style={styles.slotsRow}>
@@ -281,7 +282,6 @@ const styles = StyleSheet.create({
   bio: { marginTop: spacing.xs, fontFamily: fonts.serifItalic, fontSize: 17, lineHeight: 25 },
   noteText: { fontFamily: fonts.serifItalic, fontSize: 16, lineHeight: 23 },
   block: { gap: spacing.md },
-  restaurant: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   slotsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   note: {
     flexDirection: 'row',

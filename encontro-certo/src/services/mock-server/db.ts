@@ -31,7 +31,8 @@ export interface DbState {
 }
 
 export const DB_STORAGE_KEY = 'encontro-certo:mock-db';
-export const DB_STORAGE_VERSION = 1;
+/** v2: piloto em São José do Rio Preto (restaurantes novos; dados antigos são descartados). */
+export const DB_STORAGE_VERSION = 2;
 
 const byId = <T extends { id: string }>(items: T[]): Record<string, T> =>
   Object.fromEntries(items.map((item) => [item.id, item]));
@@ -64,7 +65,8 @@ export function createSeedState(now: Date = new Date()): DbState {
  */
 export function refreshStaleSeed(state: DbState, now: Date = new Date()): DbState {
   const seedEvents = Object.values(state.events).filter((e) => state.users[e.hostId]?.isMock);
-  if (seedEvents.some((e) => isUpcoming(e, now))) return state;
+  // O catálogo de restaurantes é curado "no servidor": sempre vem da lista atual.
+  if (seedEvents.some((e) => isUpcoming(e, now))) return { ...state, restaurants: byId(MOCK_RESTAURANTS) };
 
   const { users, events, requests } = buildSeedContent(now);
   const isSeedEvent = (id: string) => id.startsWith('evt_seed_');

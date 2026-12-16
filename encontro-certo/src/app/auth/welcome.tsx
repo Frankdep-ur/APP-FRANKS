@@ -4,11 +4,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Wordmark } from '@/components/brand';
 import { AppText, Button, GoldDivider, Icon, type IconName } from '@/components/ui';
+import { PILOT_CITY } from '@/config';
 import { sessionActions } from '@/store/session';
 import { colors, fonts, maxContentWidth, spacing } from '@/theme';
 
 const STEPS: { icon: IconName; title: string; text: string }[] = [
-  { icon: 'restaurant-outline', title: 'Ele reserva a mesa', text: 'Escolhe um restaurante parceiro, data, hora e vagas.' },
+  { icon: 'restaurant-outline', title: 'Ele reserva a mesa', text: 'Escolhe uma das casas selecionadas, a data, a hora e as vagas.' },
   { icon: 'heart-outline', title: 'Ela confirma interesse', text: 'Envia uma das fotos do perfil para o anfitrião.' },
   { icon: 'chatbubbles-outline', title: 'Aceitou? Chat liberado', text: 'A conversa abre na hora para combinarem os detalhes.' },
 ];
@@ -33,12 +34,18 @@ export default function WelcomeScreen() {
         <View style={styles.container}>
           <View style={styles.hero}>
             <Wordmark size="lg" align="center" />
+            <View style={styles.city}>
+              <Icon name="location" size={12} color="primary" />
+              <AppText variant="label" color="textSubtle">
+                {PILOT_CITY}
+              </AppText>
+            </View>
             <GoldDivider style={styles.divider} />
             <AppText align="center" style={styles.headline}>
               Jantares exclusivos com pessoas verificadas.
             </AppText>
             <AppText color="textMuted" align="center" style={styles.tagline}>
-              Menos conversa infinita, mais encontro de verdade — nos melhores restaurantes da cidade.
+              Menos conversa infinita, mais encontro de verdade — nas casas mais exclusivas de Rio Preto.
             </AppText>
           </View>
 
@@ -99,6 +106,7 @@ const styles = StyleSheet.create({
   },
   hero: { alignItems: 'center', gap: spacing.md, marginTop: spacing.xl },
   divider: { width: 180, alignSelf: 'center', marginVertical: spacing.xs },
+  city: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginTop: -spacing.xs },
   headline: { fontFamily: fonts.serif, fontSize: 24, lineHeight: 31, maxWidth: 320 },
   tagline: { maxWidth: 320 },
   steps: {
