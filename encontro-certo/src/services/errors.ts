@@ -7,7 +7,9 @@ export type ApiErrorCode =
   | 'conflict'
   | 'invalid_code'
   | 'code_expired'
-  | 'rate_limited';
+  | 'rate_limited'
+  | 'network'
+  | 'internal';
 
 /** Erro padronizado retornado pela API (mock ou real). */
 export class ApiError extends Error {

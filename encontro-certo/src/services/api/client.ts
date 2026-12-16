@@ -1,21 +1,21 @@
-import { config } from '@/config';
-import { ApiError } from '@/services/errors';
+import { config, isRemoteBackend } from '@/config';
+import { runRpc, type RpcArgs, type RpcName, type RpcResult } from '@/services/mock-server/rpc';
 import { sessionStore } from '@/store/session';
+
+import { remoteRpc } from './remote';
 
 const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /**
- * Simula uma chamada de rede ao backend mock. Ao trocar por uma API real,
- * este é o ponto onde entraria o fetch/axios com o token de sessão.
+ * Chama uma operação da API. No piloto conectado vai para o servidor; no modo
+ * local roda o backend dentro do aparelho, com uma latência simulada.
  */
-export async function request<T>(handler: () => T, latencyMs: number = config.mockLatencyMs): Promise<T> {
+export async function call<K extends RpcName>(
+  op: K,
+  args: RpcArgs<K>,
+  latencyMs: number = config.mockLatencyMs,
+): Promise<RpcResult<K>> {
+  if (isRemoteBackend) return remoteRpc(op, args);
   await delay(latencyMs);
-  return handler();
-}
-
-/** ID do usuário autenticado (equivalente ao token). */
-export function authenticatedUserId(): string {
-  const id = sessionStore.getState().currentUserId;
-  if (!id) throw new ApiError('unauthenticated', 'Faça login para continuar.');
-  return id;
+  return runRpc(op, sessionStore.getState().currentUserId, args);
 }

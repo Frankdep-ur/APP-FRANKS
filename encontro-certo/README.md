@@ -2,7 +2,12 @@
 
 MVP mobile (React Native + Expo) para marcar jantares: o homem cria um encontro num dos restaurantes selecionados, as mulheres veem no feed e demonstram interesse enviando uma das suas fotos, e ele aceita ou recusa. Ao aceitar, o chat entre os dois é liberado na hora.
 
-Esta primeira versão **roda sem backend**. Usuários, encontros e conversas vêm de dados fictícios, ficam salvos no aparelho e são servidos por um "servidor" falso em `src/services/mock-server`.
+O app tem dois modos, e as telas são as mesmas nos dois:
+
+- **Piloto conectado** (versão publicada): todo mundo usa o mesmo servidor (`server/index.ts`). Perfis, encontros, interesses, fotos e conversas de uma pessoa aparecem para as outras, quase na hora.
+- **Local** (padrão no `npx expo start` e nos testes): o backend roda dentro do próprio aparelho (`src/services/mock-server`), com perfis fictícios e um simulador que responde por eles.
+
+O modo é escolhido no build pela variável `EXPO_PUBLIC_BACKEND` (`remote` = piloto conectado). Veja [Piloto conectado](#piloto-conectado).
 
 ## Piloto: São José do Rio Preto
 
@@ -22,16 +27,43 @@ O lançamento começa em São José do Rio Preto (SP), só com três casas:
 
 ## Ver sem instalar nada
 
-A versão web está publicada em **https://web-production-02c54488.up.railway.app**. Abra no navegador do celular ou do computador. Cada pessoa que abre tem os próprios dados de teste, salvos só no navegador dela.
+A versão web está publicada em **https://web-production-02c54488.up.railway.app**, no modo piloto conectado. Abra no navegador do celular ou do computador. Cada pessoa cria a própria conta, e tudo fica compartilhado com quem mais estiver usando.
 
-Para gerar e servir essa versão web você mesmo:
+Para gerar e rodar essa versão você mesmo:
 
 ```bash
-npm run build:web   # gera a pasta dist/
-npm run serve:web   # serve dist/ em http://localhost:3000
+npm run build:web   # app web em modo piloto (dist/) + servidor (dist-server/)
+npm run serve:web   # app + API em http://localhost:3000, dados em ./data
 ```
 
-No Railway, o serviço usa a pasta `encontro-certo` como raiz, `npm run build:web` como comando de build e `npm run serve:web` como comando de start (variável `PORT=3000`).
+No Railway, o serviço usa a pasta `encontro-certo` como raiz, `npm run build:web` como comando de build e `npm run serve:web` como comando de start. As variáveis são `PORT=3000` e `DATA_DIR=/data`, e há um volume montado em `/data`, onde ficam o banco e as fotos. Sem o volume, cada deploy apagaria os dados. O serviço deve ter **uma réplica só**, porque o banco fica num arquivo.
+
+## Piloto conectado
+
+O servidor (`server/index.ts`, empacotado com esbuild) serve o app e a API:
+
+| Rota | O que faz |
+| --- | --- |
+| `POST /api/rpc/<operação>` | ações do app (cadastro, fotos, criar encontro, interesse, aceite, chat, presença), com as mesmas regras de `src/domain/rules.ts` |
+| `GET /api/sync` | estado que a pessoa pode ver, mais os avisos dela, por long-polling (responde assim que algo muda) |
+| `POST /api/upload` | foto de perfil, já reduzida no aparelho para até 1280 px em JPEG |
+| `POST /api/signout` | encerra a sessão |
+| `GET /api/health` | status e número de perfis |
+
+- **Mesmas regras.** O servidor usa o mesmo código do backend local (`src/services/mock-server`). A tabela de operações fica em `rpc.ts`.
+- **Privacidade** (`snapshot.ts`). Cada pessoa recebe só o que pode ver:
+  - os encontros e os perfis de quem criou cada um;
+  - as próprias solicitações e conversas;
+  - das solicitações dos outros, só as aceitas, sem nome nem foto, para contar as vagas.
+  - Telefones nunca saem do servidor, exceto o da própria pessoa.
+- **Sessão.** Ao entrar, o servidor devolve um token, que fica salvo no aparelho.
+- **Começa vazio.** Só os restaurantes vêm de fábrica. Não há perfis fictícios nem simulador no piloto, e as fotos de exemplo ficam escondidas.
+
+Limitações do piloto (aceitáveis para um teste entre amigos, não para o lançamento):
+
+- **Sem SMS de verdade.** O código aparece na tela, então quem souber o celular de alguém consegue entrar na conta dessa pessoa. Antes de abrir para desconhecidos, ligue um provedor de SMS (Twilio Verify, Zenvia, Firebase).
+- **Banco num arquivo JSON** (`DATA_DIR/db.json`), com gravação atômica. Para crescer, troque por Postgres.
+- **Avisos só com o app aberto.** Ainda não há push notification.
 
 ## Como rodar
 
@@ -81,13 +113,15 @@ Sem as 3 fotos, o app bloqueia a ação e abre um aviso com o checklist do que f
 
 ## Modo demonstração
 
-Ligado por `demoTools: true` em `src/config/index.ts`. Ele oferece:
+Ligado por `demoTools: true` em `src/config/index.ts`. No modo local, ele oferece:
 
 - **Código SMS na tela.** Como não há SMS real, a tela de verificação mostra o código e tem um botão "Preencher".
 - **Fotos de exemplo.** Um botão preenche o perfil com fotos de exemplo; também dá para escolher da galeria.
 - **Simulação de outros usuários.** Ative em Perfil › Modo demonstração. Os homens fictícios aceitam seu interesse em poucos segundos, duas mulheres fictícias se interessam por cada encontro que você publica e todos respondem no chat. As notificações aparecem como toasts dentro do app.
 - **Liberar registro de presença.** Permite testar o no-show sem esperar o horário do encontro.
 - **Restaurar dados de demonstração.** Apaga a conta de teste e recria os dados fictícios.
+
+No piloto conectado, só o código SMS na tela e o registro de presença antecipado continuam valendo.
 
 Roteiros rápidos para testar:
 
@@ -121,15 +155,16 @@ src/
 │   └── profile/         # ferramentas de demonstração
 ├── domain/              # tipos e regras puras (compartilhadas por app e servidor)
 ├── services/
-│   ├── api/             # camada que as telas usam (authService, eventService…)
-│   ├── mock-server/     # "backend" falso: db, regras, SMS, simulador, event bus
+│   ├── api/             # camada que as telas usam (authService…); remote.ts fala com o servidor
+│   ├── mock-server/     # backend (local e do servidor): db, regras, rpc, privacidade, SMS, simulador
 │   └── bootstrap.ts     # carrega dados salvos e inicia o simulador
-├── mocks/               # restaurantes do piloto, usuários, encontros e respostas fictícias
+├── mocks/               # restaurantes do piloto, usuários, encontros e respostas fictícias (modo local)
 ├── store/               # store observável + persistência em AsyncStorage
 ├── theme/               # paleta premium, fontes, espaçamentos, tipografia, sombras
 ├── utils/               # datas, telefone, textos, ids
 └── config/              # flags do app e cidade do piloto
 assets/restaurants/      # fotos das casas do piloto
+server/                  # servidor do piloto conectado (app web + API + dados)
 __tests__/               # testes de regras e do servidor mock
 ```
 
@@ -150,19 +185,18 @@ O app usa um visual escuro e sofisticado, com detalhes dourados. Tudo sai dos to
 
 Fontes: **Playfair Display** em nomes e títulos e **Inter** no texto (via `@expo-google-fonts`). O botão principal usa um gradiente dourado, e os divisores são fios dourados com um losango no centro (`GoldDivider`).
 
-## Trocando o mock por um backend real
+## Indo além do piloto
 
-As telas nunca falam com o mock diretamente: elas usam os serviços de `src/services/api`. Para ligar uma API real:
+As telas nunca falam com o backend diretamente: elas usam os serviços de `src/services/api`, e `call()` em `client.ts` decide entre o modo local e o servidor (`remote.ts`). `useServerState()` lê o estado que veio do servidor, então trocar o servidor do piloto por uma API definitiva não muda as telas:
 
-1. Reimplemente os serviços (`authService`, `userService`, `eventService`, `requestService`, `chatService`, `attendanceService`) com `fetch`, mantendo as mesmas assinaturas. O ponto central é `request()` em `client.ts`.
-2. Troque `useServerState()` (hoje lê o banco local) por buscas na API ou por uma biblioteca de cache, como TanStack Query.
-3. Substitua o `serverBus` por notificações push (Expo Notifications) e por WebSocket ou Realtime no chat.
-4. Mantenha a validação de `src/domain/rules.ts` também no servidor. A interface só antecipa o bloqueio.
+1. Troque o arquivo JSON por um banco (Postgres) e o SMS simulado por um provedor real.
+2. Mantenha a validação de `src/domain/rules.ts` no servidor. A interface só antecipa o bloqueio.
+3. Substitua o long-polling por push notifications (Expo Notifications) e, se o volume crescer, WebSocket no chat.
 
 ## Próximos passos sugeridos
 
 - SMS real, com Twilio Verify, Firebase Auth ou AWS SNS.
-- Upload das fotos para um storage, como S3, Supabase Storage ou Cloudinary, com moderação. Hoje o app guarda o URI local da galeria.
+- Moderação das fotos enviadas e um storage dedicado (S3, Supabase Storage, Cloudinary) no lugar do volume.
 - Push notifications para nova solicitação, aceite e mensagem.
 - Uso dos dados de no-show, por exemplo um índice de confiabilidade no perfil.
 - Cancelamento de encontro, denúncia/bloqueio e verificação de identidade por selfie.
@@ -171,4 +205,5 @@ As telas nunca falam com o mock diretamente: elas usam os serviços de `src/serv
 ## Observações
 
 - As fotos das pessoas fictícias vêm de serviços públicos de placeholder (pravatar.cc e picsum.photos) e precisam de internet. As fotos dos restaurantes vêm embutidas no app.
-- Os dados ficam só no aparelho (AsyncStorage). Se os encontros de exemplo ficarem no passado, eles são recriados automaticamente ao abrir o app. Quando o formato dos dados muda (`DB_STORAGE_VERSION`), os dados antigos são descartados.
+- No modo local, os dados ficam só no aparelho (AsyncStorage). Se os encontros de exemplo ficarem no passado, eles são recriados automaticamente ao abrir o app. Quando o formato dos dados muda (`DB_STORAGE_VERSION`), os dados antigos são descartados.
+- No piloto conectado, o aparelho guarda só a sessão. Os dados ficam no servidor.

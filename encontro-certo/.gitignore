@@ -6,6 +6,9 @@ node_modules/
 # Expo
 .expo/
 dist/
+dist-server/
+# dados do servidor do piloto (banco e fotos enviadas)
+data/
 web-build/
 expo-env.d.ts
 

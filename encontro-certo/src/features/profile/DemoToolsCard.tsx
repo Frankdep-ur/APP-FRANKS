@@ -3,6 +3,7 @@ import { Platform, StyleSheet, Switch, View } from 'react-native';
 
 import { showToast } from '@/components/feedback';
 import { AppText, Button, Card, Dialog, Icon } from '@/components/ui';
+import { isRemoteBackend } from '@/config';
 import { useAttendanceStats } from '@/features/attendance';
 import { resetDemoData } from '@/services/bootstrap';
 import { sessionActions, useSession } from '@/store/session';
@@ -18,18 +19,22 @@ export function DemoToolsCard() {
     <Card style={styles.card}>
       <View style={styles.header}>
         <Icon name="construct" size={20} color="accent" />
-        <AppText variant="subtitle">Modo demonstração</AppText>
+        <AppText variant="subtitle">{isRemoteBackend ? 'Piloto' : 'Modo demonstração'}</AppText>
       </View>
       <AppText variant="caption" color="textMuted">
-        Esta versão roda sem backend: os dados são fictícios e ficam salvos só neste aparelho.
+        {isRemoteBackend
+          ? 'Versão piloto conectada: seus encontros, interesses e conversas aparecem para os outros participantes. Ainda não enviamos SMS de verdade, por isso o código aparece na tela.'
+          : 'Esta versão roda sem backend: os dados são fictícios e ficam salvos só neste aparelho.'}
       </AppText>
 
-      <ToggleRow
-        title="Simular outros usuários"
-        description="Homens fictícios aceitam seu interesse, mulheres fictícias se interessam pelos seus encontros e todos respondem no chat."
-        value={demo.simulateOtherUsers}
-        onValueChange={(v) => sessionActions.updateDemo({ simulateOtherUsers: v })}
-      />
+      {!isRemoteBackend && (
+        <ToggleRow
+          title="Simular outros usuários"
+          description="Homens fictícios aceitam seu interesse, mulheres fictícias se interessam pelos seus encontros e todos respondem no chat."
+          value={demo.simulateOtherUsers}
+          onValueChange={(v) => sessionActions.updateDemo({ simulateOtherUsers: v })}
+        />
+      )}
       <ToggleRow
         title="Liberar registro de presença"
         description="Permite registrar comparecimento/no-show antes do horário do encontro."
@@ -44,7 +49,9 @@ export function DemoToolsCard() {
         </AppText>
       </View>
 
-      <Button title="Restaurar dados de demonstração" variant="outline" icon="refresh" onPress={() => setConfirmReset(true)} />
+      {!isRemoteBackend && (
+        <Button title="Restaurar dados de demonstração" variant="outline" icon="refresh" onPress={() => setConfirmReset(true)} />
+      )}
 
       <Dialog
         visible={confirmReset}

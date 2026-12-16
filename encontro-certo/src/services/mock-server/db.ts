@@ -60,13 +60,34 @@ export function createSeedState(now: Date = new Date()): DbState {
 }
 
 /**
+ * Banco vazio do piloto conectado: só o catálogo de restaurantes, sem perfis
+ * nem encontros fictícios (as pessoas são reais).
+ */
+export function createEmptyState(now: Date = new Date()): DbState {
+  return {
+    users: {},
+    restaurants: byId(MOCK_RESTAURANTS),
+    events: {},
+    requests: {},
+    chats: {},
+    messages: {},
+    attendance: {},
+    seededAt: now.toISOString(),
+  };
+}
+
+/** O catálogo de restaurantes é curado no servidor: sempre vem da lista atual. */
+export function withCurrentCatalog(state: DbState): DbState {
+  return { ...state, restaurants: byId(MOCK_RESTAURANTS) };
+}
+
+/**
  * Se todos os encontros fictícios já passaram (app aberto dias depois),
  * recria só os dados fictícios, preservando o que o usuário criou.
  */
 export function refreshStaleSeed(state: DbState, now: Date = new Date()): DbState {
   const seedEvents = Object.values(state.events).filter((e) => state.users[e.hostId]?.isMock);
-  // O catálogo de restaurantes é curado "no servidor": sempre vem da lista atual.
-  if (seedEvents.some((e) => isUpcoming(e, now))) return { ...state, restaurants: byId(MOCK_RESTAURANTS) };
+  if (seedEvents.some((e) => isUpcoming(e, now))) return withCurrentCatalog(state);
 
   const { users, events, requests } = buildSeedContent(now);
   const isSeedEvent = (id: string) => id.startsWith('evt_seed_');

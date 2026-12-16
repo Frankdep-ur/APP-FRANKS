@@ -11,6 +11,7 @@
     "expo-constants": "~58.0.16",
     "expo-font": "~58.0.12",
     "expo-image": "~58.0.19",
+    "expo-image-manipulator": "~58.0.16",
     "expo-image-picker": "~58.0.10",
     "expo-linking": "~58.0.17",
     "expo-router": "~58.1.0",
@@ -29,7 +30,9 @@
   },
   "devDependencies": {
     "@types/jest": "30.0.0",
+    "@types/node": "~26.6",
     "@types/react": "~19.3.0",
+    "esbuild": "^0.25.12",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
     "jest": "~30.5.2",
@@ -44,8 +47,9 @@
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "build:web": "expo export --platform web",
-    "serve:web": "node scripts/serve-web.mjs"
+    "build:web": "EXPO_PUBLIC_BACKEND=remote expo export --platform web && npm run build:server",
+    "build:server": "esbuild server/index.ts --bundle --platform=node --target=node20 --format=cjs --outfile=dist-server/index.cjs --define:process.env.NODE_ENV='\"production\"' --log-level=warning",
+    "serve:web": "node dist-server/index.cjs"
   },
   "private": true,
   "jest": {

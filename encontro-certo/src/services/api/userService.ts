@@ -1,18 +1,22 @@
+import { isRemoteBackend } from '@/config';
 import type { User } from '@/domain/types';
-import { mockServer } from '@/services/mock-server/server';
 
-import { authenticatedUserId, request } from './client';
+import { call } from './client';
+import { toServerPhoto, uploadPhoto } from './remote';
 
 export const userService = {
   /**
-   * Salva a lista de fotos (ordem = ordem de exibição). Em produção, cada
-   * foto seria enviada antes para o storage (upload) e aqui iriam as URLs.
+   * Salva a lista de fotos (ordem = ordem de exibição). No piloto conectado,
+   * as fotos novas da galeria são reduzidas e enviadas ao servidor antes.
    */
-  updatePhotos(photos: string[]): Promise<User> {
-    return request(() => mockServer.updatePhotos(authenticatedUserId(), photos), 150);
+  async updatePhotos(photos: string[]): Promise<User> {
+    if (!isRemoteBackend) return call('updatePhotos', { photos }, 150);
+    const stored: string[] = [];
+    for (const photo of photos) stored.push(toServerPhoto(photo) ?? (await uploadPhoto(photo)));
+    return call('updatePhotos', { photos: stored });
   },
 
   updateProfile(patch: { bio?: string }): Promise<User> {
-    return request(() => mockServer.updateProfile(authenticatedUserId(), patch));
+    return call('updateProfile', patch);
   },
 };

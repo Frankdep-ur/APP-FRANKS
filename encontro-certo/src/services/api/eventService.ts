@@ -1,12 +1,12 @@
 import type { DateEvent } from '@/domain/types';
-import { mockServer, type CreateEventInput } from '@/services/mock-server/server';
+import type { CreateEventInput } from '@/services/mock-server/server';
 
-import { authenticatedUserId, request } from './client';
+import { call } from './client';
 
 export type { CreateEventInput };
 
 export const eventService = {
   create(input: CreateEventInput): Promise<DateEvent> {
-    return request(() => mockServer.createEvent(authenticatedUserId(), input));
+    return call('createEvent', input);
   },
 };

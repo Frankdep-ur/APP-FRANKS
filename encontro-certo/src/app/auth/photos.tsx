@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { showToast } from '@/components/feedback';
 import { PhotoGrid } from '@/components/media';
 import { AppText, Button, EmptyState, Icon, PageHeading, Screen } from '@/components/ui';
-import { config } from '@/config';
+import { config, isRemoteBackend } from '@/config';
 import { MAX_PHOTOS, MIN_PHOTOS } from '@/domain/rules';
 import { useExitAuthFlow, useRequirements } from '@/features/auth';
 import { samplePhotosFor } from '@/mocks/users';
@@ -113,7 +113,8 @@ export default function PhotosScreen() {
 
       <PhotoGrid photos={user.photos} onChange={save} min={MIN_PHOTOS} max={MAX_PHOTOS} disabled={saving} />
 
-      {config.demoTools && missing > 0 && (
+      {/* No piloto conectado os perfis são reais: só fotos da própria galeria. */}
+      {config.demoTools && !isRemoteBackend && missing > 0 && (
         <Button
           testID="photos-demo-fill"
           title="Usar fotos de exemplo (demonstração)"

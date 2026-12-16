@@ -10,6 +10,8 @@ export interface DemoSettings {
 export interface SessionState {
   /** Usuário logado; `null` = visitante navegando sem cadastro. */
   currentUserId: string | null;
+  /** Token da sessão no servidor (só no piloto conectado). */
+  authToken: string | null;
   /** Já passou pela tela de boas-vindas. */
   welcomeSeen: boolean;
   demo: DemoSettings;
@@ -17,6 +19,7 @@ export interface SessionState {
 
 export const initialSessionState: SessionState = {
   currentUserId: null,
+  authToken: null,
   welcomeSeen: false,
   demo: { simulateOtherUsers: true, allowEarlyAttendance: false },
 };
@@ -34,6 +37,10 @@ export function useSession(): SessionState {
 export const sessionActions = {
   setCurrentUser(userId: string | null) {
     sessionStore.setState((s) => ({ ...s, currentUserId: userId }));
+  },
+  /** Entra (ou sai, com `null`) guardando o token do servidor junto. */
+  setAuth(auth: { userId: string; token: string } | null) {
+    sessionStore.setState((s) => ({ ...s, currentUserId: auth?.userId ?? null, authToken: auth?.token ?? null }));
   },
   markWelcomeSeen() {
     sessionStore.setState((s) => (s.welcomeSeen ? s : { ...s, welcomeSeen: true }));
